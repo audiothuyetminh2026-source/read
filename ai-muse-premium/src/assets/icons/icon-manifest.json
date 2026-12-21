@@ -1,0 +1,116 @@
+{
+  "name": "AI Muse Premium Icon Pack",
+  "version": "1.0.0",
+  "style": "Lucide-inspired outline SVG; currentColor; 24x24 viewBox",
+  "usage": "Set CSS color on the SVG element; icons are individually editable SVG files.",
+  "icons": [
+    {
+      "name": "crown",
+      "file": "crown.svg"
+    },
+    {
+      "name": "bot",
+      "file": "bot.svg"
+    },
+    {
+      "name": "message-circle",
+      "file": "message-circle.svg"
+    },
+    {
+      "name": "messages-square",
+      "file": "messages-square.svg"
+    },
+    {
+      "name": "send",
+      "file": "send.svg"
+    },
+    {
+      "name": "reply",
+      "file": "reply.svg"
+    },
+    {
+      "name": "at-sign",
+      "file": "at-sign.svg"
+    },
+    {
+      "name": "users",
+      "file": "users.svg"
+    },
+    {
+      "name": "network",
+      "file": "network.svg"
+    },
+    {
+      "name": "check-circle",
+      "file": "check-circle.svg"
+    },
+    {
+      "name": "clock",
+      "file": "clock.svg"
+    },
+    {
+      "name": "alert-triangle",
+      "file": "alert-triangle.svg"
+    },
+    {
+      "name": "paperclip",
+      "file": "paperclip.svg"
+    },
+    {
+      "name": "image",
+      "file": "image.svg"
+    },
+    {
+      "name": "file-text",
+      "file": "file-text.svg"
+    },
+    {
+      "name": "database",
+      "file": "database.svg"
+    },
+    {
+      "name": "settings",
+      "file": "settings.svg"
+    },
+    {
+      "name": "pin",
+      "file": "pin.svg"
+    },
+    {
+      "name": "shield-check",
+      "file": "shield-check.svg"
+    },
+    {
+      "name": "plug-zap",
+      "file": "plug-zap.svg"
+    },
+    {
+      "name": "chart",
+      "file": "chart.svg"
+    },
+    {
+      "name": "lock",
+      "file": "lock.svg"
+    },
+    {
+      "name": "bell",
+      "file": "bell.svg"
+    },
+    {
+      "name": "search",
+      "file": "search.svg"
+    },
+    {
+      "name": "folder",
+      "file": "folder.svg"
+    },
+    {
+      "name": "download",
+      "file": "download.svg"
+    },
+    {
+      "name": "activity",
+      "file": "activity.svg"
+    }
+  ]
+}
