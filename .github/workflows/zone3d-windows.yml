@@ -1,3 +1,4 @@
+# Windows package build: embeds the source revision for update checks.
 name: Zone3D Windows Package
 on:
   push:
