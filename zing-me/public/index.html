@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zing Me - Mạng xã hội giải trí (bản khôi phục)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: #e9e9e9; color: #333; font-size: 14px; }
+  a { color: #1b7fd4; text-decoration: none; cursor: pointer; }
+  a:hover { text-decoration: underline; }
+  button { font-family: inherit; cursor: pointer; }
+  /* ===== Thanh tren cung mau den ===== */
+  .topbar { background: #1c1c1c; color: #fff; position: sticky; top: 0; z-index: 50; }
+  .topbar-in { max-width: 1024px; margin: 0 auto; display: flex; align-items: center; gap: 14px; padding: 0 10px; height: 46px; }
+  .hamburger { font-size: 22px; color: #fff; background: none; border: none; padding: 4px 6px; }
+  .logo { font-size: 27px; font-weight: 800; font-style: italic; cursor: pointer; white-space: nowrap; line-height: 1; }
+  .logo .z { color: #7ac74f; } .logo .i { color: #f5a623; } .logo .n { color: #e94f8a; } .logo .g { color: #2f9be8; }
+  .logo .me { color: #fff; font-size: 21px; margin-left: 2px; }
+  .logo .star { color: #ffe45e; font-size: 15px; vertical-align: super; }
+  .search { flex: 1; max-width: 360px; display: flex; margin-left: 6px; }
+  .search input { flex: 1; border: none; padding: 8px 10px; font-size: 13px; outline: none; border-radius: 2px 0 0 2px; }
+  .search button { border: none; background: #1b9bd4; color: #fff; width: 40px; font-size: 16px; border-radius: 0 2px 2px 0; }
+  .topnav { margin-left: auto; display: flex; gap: 26px; font-weight: 700; font-size: 15px; letter-spacing: .5px; }
+  .topnav a { color: #fff; }
+  .topnav a:hover { color: #7ac74f; text-decoration: none; }
+  /* ===== Bo cuc ===== */
+  .wrap { max-width: 1024px; margin: 0 auto; display: flex; align-items: stretch; background: #fff; min-height: calc(100vh - 46px); box-shadow: 0 0 8px rgba(0,0,0,.12); }
+  /* ===== Cot trai ===== */
+  .sidebar { width: 232px; flex: none; background: #f7f7f7; border-right: 1px solid #e2e2e2; padding-bottom: 30px; }
+  .me-box { display: flex; gap: 10px; align-items: center; padding: 14px 12px 12px; }
+  .avatar { border-radius: 50%; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none; }
+  .me-name { color: #1b7fd4; font-weight: 700; font-size: 15px; cursor: pointer; }
+  .level { display: inline-block; background: linear-gradient(#35b6e8,#1283c4); color: #fff; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 2px; letter-spacing: 1px; margin-top: 3px; }
+  .side-active { background: #6e6e6e; color: #fff; font-weight: 700; padding: 10px 12px; display: flex; align-items: center; gap: 10px; position: relative; cursor: pointer; }
+  .side-active:after { content: ""; position: absolute; right: 0; top: 50%; margin-top: -8px; border: 8px solid transparent; border-right-color: #fff; border-left: 0; }
+  .side-active .ic { background: #fff; color: #6e6e6e; }
+  .menu { padding: 6px 0; }
+  .menu a { display: flex; align-items: center; gap: 12px; padding: 7px 12px; color: #444; font-size: 14px; }
+  .menu a:hover { background: #ececec; text-decoration: none; }
+  .menu a.on { background: #e3f1fb; color: #1b7fd4; font-weight: 700; }
+  .ic { width: 30px; height: 30px; border-radius: 50%; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 15px; flex: none; }
+  .side-title { font-size: 12px; font-weight: 800; color: #555; letter-spacing: .5px; padding: 14px 12px 4px; border-top: 1px solid #e6e6e6; margin-top: 6px; }
+  .game-item { display: flex; align-items: center; gap: 12px; padding: 6px 12px; color: #444; cursor: pointer; }
+  .game-item:hover { background: #ececec; }
+  .game-ic { width: 30px; height: 30px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex: none; color: #fff; }
+  .hot { background: #e53935; color: #fff; font-size: 9px; font-weight: 800; padding: 1px 4px; border-radius: 2px; margin-left: 5px; vertical-align: super; }
+  /* ===== Cot giua ===== */
+  .main { flex: 1; min-width: 0; padding: 0 0 40px; background: #fff; }
+  .notice { background: #eaf4fc; border-bottom: 1px solid #d5e9f7; padding: 10px 16px 10px 26px; font-size: 13.5px; position: relative; }
+  .notice .tag { position: absolute; left: 0; top: 8px; background: #e53935; color: #fff; font-size: 9px; font-weight: 800; padding: 2px 3px; writing-mode: vertical-rl; }
+  .notice b { color: #333; }
+  .composer { margin: 14px 16px 0; border: 1px solid #ddd; background: #fff; }
+  .composer textarea { width: 100%; border: none; outline: none; resize: none; padding: 14px; font-size: 15px; font-family: inherit; color: #333; }
+  .composer-bar { display: flex; align-items: center; gap: 8px; padding: 6px 12px 12px; }
+  .c-ic { width: 36px; height: 36px; border-radius: 50%; border: 2px solid #cfd8e3; background: #f4f8fc; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #1b9bd4; }
+  .c-ic:hover { border-color: #1b9bd4; }
+  .composer-bar .sp { flex: 1; }
+  .share-check { color: #888; font-size: 13px; display: flex; align-items: center; gap: 5px; }
+  .btn-share { background: #5aa9e6; color: #fff; border: none; padding: 7px 20px; font-weight: 700; border-radius: 3px; font-size: 14px; }
+  .btn-share:hover { background: #1b7fd4; }
+  .tabs { display: flex; gap: 34px; padding: 18px 16px 0; border-bottom: 1px solid #e3e3e3; }
+  .tabs a { color: #777; font-weight: 700; font-size: 14px; padding-bottom: 9px; letter-spacing: .3px; }
+  .tabs a:hover { text-decoration: none; color: #333; }
+  .tabs a.on { color: #333; border-bottom: 3px solid #333; margin-bottom: -1px; }
+  .content { padding: 16px; }
+  /* Bai dang dang the */
+  .post { border: 1px solid #e3e3e3; background: #fff; margin-bottom: 16px; }
+  .post-head { display: flex; gap: 10px; padding: 12px 14px 6px; align-items: center; }
+  .post-name { color: #1b7fd4; font-weight: 700; cursor: pointer; }
+  .post-meta { color: #999; font-size: 12.5px; }
+  .post-body { padding: 4px 14px 12px 64px; line-height: 1.55; }
+  .post-foot { padding: 0 14px 12px 64px; color: #888; font-size: 13px; display: flex; gap: 18px; }
+  .post-foot a { color: #888; }
+  .banner { margin: 6px 14px 14px 64px; background: linear-gradient(135deg,#fff8e1,#ffe9a8); border: 1px solid #f2d98c; padding: 26px 20px; text-align: center; }
+  .banner .big { font-size: 54px; font-weight: 800; color: #6d4c00; }
+  .banner .coins { font-size: 30px; letter-spacing: 4px; }
+  /* The chung */
+  .card { border: 1px solid #e3e3e3; background: #fff; padding: 16px; margin-bottom: 16px; }
+  .card h2 { font-size: 17px; margin-bottom: 10px; color: #333; }
+  .btn { background: #1b7fd4; color: #fff; border: none; padding: 7px 16px; border-radius: 3px; font-weight: 700; font-size: 13px; }
+  .btn.gray { background: #eee; color: #555; }
+  .btn.green { background: #43a047; }
+  .btn.pink { background: #e91e63; }
+  input[type=text], select, textarea.box { border: 1px solid #ccc; padding: 8px 10px; font-size: 14px; font-family: inherit; border-radius: 3px; outline: none; width: 100%; }
+  input[type=text]:focus, textarea.box:focus { border-color: #1b7fd4; }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .person, .group-card { border: 1px solid #e3e3e3; padding: 14px; display: flex; gap: 12px; background: #fff; }
+  .person .nm, .group-card .nm { color: #1b7fd4; font-weight: 700; cursor: pointer; }
+  .muted { color: #888; font-size: 12.5px; }
+  .cover { height: 150px; background: linear-gradient(120deg,#2f9be8,#7ac74f); position: relative; }
+  .cover .clouds { position: absolute; inset: 0; font-size: 34px; opacity: .85; padding: 18px; letter-spacing: 30px; }
+  .profile-head { display: flex; gap: 16px; padding: 0 16px; margin-top: -48px; position: relative; align-items: flex-end; }
+  .profile-head > div:last-child { padding-top: 52px; }
+  .profile-head .avatar { border: 4px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.25); }
+  .flowers { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .flower-btn { font-size: 26px; background: #fff7fb; border: 2px solid #f3c6da; border-radius: 50%; width: 52px; height: 52px; }
+  .flower-btn.sel { border-color: #e91e63; background: #ffe3ef; transform: scale(1.08); }
+  .wall-item { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px dashed #e6e6e6; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #222; color: #fff; padding: 11px 22px; border-radius: 24px; z-index: 99; display: none; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+  .empty { color: #999; text-align: center; padding: 26px 10px; }
+  @media (max-width: 760px) { .sidebar { display: none; } .topnav { display: none; } .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+  <button class="hamburger" onclick="location.hash='#/'" title="Trang chủ">☰</button>
+  <div class="logo" onclick="location.hash='#/'"><span class="z">Z</span><span class="i">i</span><span class="n">n</span><span class="g">g</span><span class="me">me</span><span class="star">★</span></div>
+  <div class="search"><input id="q" type="text" placeholder="Tìm game, ứng dụng hoặc người nào đó" onkeydown="if(event.key==='Enter')doSearch()"><button onclick="doSearch()">🔍</button></div>
+  <nav class="topnav"><a href="#/kho-game">GAME</a><a href="#/">NEWS</a><a href="#/blog">MP3</a></nav>
+</div></header>
+<div class="wrap">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main" id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+let db = null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const user = id => db.users.find(u => u.id === id) || { name: 'Người dùng', color: '#888', flowers: 0, friends: [] };
+const me = () => user(db.me);
+const initials = n => n.split(' ').slice(-2).map(w => w[0]).join('').toUpperCase();
+const av = (u, size=40) => `<div class="avatar" style="background:${u.color};width:${size}px;height:${size}px;font-size:${Math.round(size*0.38)}px">${initials(u.name)}</div>`;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 2600); }
+async function api(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body || {}) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { toast(d.error || 'Có lỗi xảy ra'); throw new Error(d.error || r.status); }
+  return d;
+}
+async function load() { db = await (await fetch('/api/state')).json(); renderSidebar(); route(); }
+async function refresh() { db = await (await fetch('/api/state')).json(); renderSidebar(); route(); }
+
+function renderSidebar() {
+  const m = me(); const h = location.hash || '#/';
+  const item = (href, icon, bg, label) => `<a href="${href}" class="${h === href ? 'on' : ''}"><span class="ic" style="background:${bg}">${icon}</span>${label}</a>`;
+  $('#sidebar').innerHTML = `
+    <div class="me-box">${av(m, 44)}<div><div class="me-name" onclick="location.hash='#/trang/${m.id}'">${esc(m.name)}</div><span class="level">LEVEL 1</span></div></div>
+    <div class="side-active" onclick="location.hash='#/'"><span class="ic">☰</span>Hoạt động</div>
+    <nav class="menu">
+      ${item('#/photo','🖼️','#12a5b4','Photo')}
+      ${item('#/blog','📝','#e94f8a','Blog')}
+      ${item('#/chat-nhom','💬','#43a047','Chat nhóm')}
+      ${item('#/kho-game','🎮','#7e57c2','Kho game')}
+      ${item('#/mobile','📱','#1b9bd4','Zing Me mobile')}
+      ${item('#/hoi-nhom','👥','#fb8c00','Hội nhóm')}
+      ${item('#/ban-be','🧑‍🤝‍🧑','#5e35b1','Bạn bè')}
+    </nav>
+    <div class="side-title">GAME HOT</div>
+    <div class="game-item" onclick="location.hash='#/kho-game'"><span class="game-ic" style="background:#43a047">☁️</span>Khu Vườn Trên Mây</div>
+    <div class="game-item" onclick="location.hash='#/kho-game'"><span class="game-ic" style="background:#8d6e63">🐟</span>Nhai Cơ</div>
+    <div class="game-item" onclick="location.hash='#/kho-game'"><span class="game-ic" style="background:#6a1b9a">⚔️</span>Thiên Hành Kiếm<span class="hot">HOT</span></div>
+    <div class="side-title">MỚI DÙNG</div>
+    <div class="game-item" onclick="location.hash='#/thinh-thay'"><span class="game-ic" style="background:#3949ab">🔮</span>Thỉnh Thầy</div>
+    <div class="game-item" onclick="location.hash='#/chia-se-file'"><span class="game-ic" style="background:#90a4ae">📁</span>Chia sẻ file</div>
+    <div class="game-item" onclick="location.hash='#/qua-tang'"><span class="game-ic" style="background:#e91e63">🎁</span>Quà Tặng</div>
+    <div class="game-item" onclick="location.hash='#/kho-game'"><span class="game-ic" style="background:#7e57c2">🎮</span>Kho game</div>`;
+}
+
+function notice() {
+  return `<div class="notice"><span class="tag">HOT</span><b>Hàng Rong</b> mời bạn trở lại với phiên bản mới. Nhận ngay quà cực hot! <a href="#/kho-game">Tham gia ngay</a></div>`;
+}
+function composer() {
+  return `<div class="composer">
+    <textarea id="mood" rows="2" placeholder="Chia sẻ với bạn bè: Tâm trạng bạn thế nào?"></textarea>
+    <div class="composer-bar">
+      <button class="c-ic" title="Viết trạng thái" onclick="document.getElementById('mood').focus()">✏️</button>
+      <button class="c-ic" title="Đăng ảnh" onclick="location.hash='#/photo'">🖼️</button>
+      <button class="c-ic" title="Chat nhóm" onclick="location.hash='#/chat-nhom'">💬</button>
+      <button class="c-ic" title="Tưới bông" onclick="location.hash='#/ban-be'">✿</button>
+      <span class="sp"></span>
+      <label class="share-check"><input type="checkbox"> Chia sẻ lên</label>
+      <button class="btn-share" onclick="shareMood()">Chia sẻ</button>
+    </div></div>`;
+}
+function tabs(on) {
+  const t = [['#/','TIN MỚI'],['#/ban-be','BẠN BÈ'],['#/photo','PHOTO'],['#/blog','BLOG'],['#/kho-game','GAME']];
+  return `<div class="tabs">${t.map(([h,l]) => `<a href="${h}" class="${on===l?'on':''}">${l}</a>`).join('')}</div>`;
+}
+async function shareMood() {
+  const mood = $('#mood').value.trim();
+  if (!mood) { toast('Anh viết tâm trạng trước đã nhé'); return; }
+  await api('/api/profile/mood', { mood });
+  toast('Đã chia sẻ tâm trạng với bạn bè!');
+  refresh();
+}
+function doSearch() {
+  const q = $('#q').value.trim().toLowerCase();
+  if (!q) return;
+  const u = db.users.find(x => x.name.toLowerCase().includes(q) || (x.nick||'').toLowerCase().includes(q));
+  if (u) { location.hash = '#/trang/' + u.id; return; }
+  const g = db.groups.find(x => x.name.toLowerCase().includes(q));
+  if (g) { location.hash = '#/nhom/' + g.id; return; }
+  toast('Không tìm thấy "' + q + '"');
+}
+function postCard(p, showGroup) {
+  const a = user(p.author);
+  const g = db.groups.find(x => x.id === p.groupId);
+  return `<article class="post">
+    <div class="post-head">${av(a,40)}<div><span class="post-name" onclick="location.hash='#/trang/${a.id}'">${esc(a.name)}</span>
+    <div class="post-meta">đăng trạng thái · ${esc(p.time)}${showGroup && g ? ' · trong <a href="#/nhom/'+g.id+'">'+esc(g.name)+'</a>' : ''}</div></div></div>
+    <div class="post-body">${esc(p.text)}</div>
+    <div class="post-foot"><a onclick="likePost('${p.id}')">👍 Thích (${p.likes})</a><a href="#/nhom/${p.groupId}">💬 Bình luận</a><a onclick="toast('Đã chia sẻ bài viết!')">↗ Chia sẻ</a></div>
+  </article>`;
+}
+async function likePost(id) { await api('/api/posts/like', { postId: id }); refresh(); }
+
+function viewHome() {
+  const feed = db.posts.slice(0, 8).map(p => postCard(p, true)).join('');
+  $('#main').innerHTML = notice() + composer() + tabs('TIN MỚI') + `<div class="content">
+    <article class="post">
+      <div class="post-head"><div class="avatar" style="background:#1b7fd4;width:40px;height:40px;font-size:15px">ZM</div>
+      <div><span class="post-name">Zing Me</span><div class="post-meta">đăng ảnh · 02:42 trưa Chủ Nhật</div></div></div>
+      <div class="post-body">Chào mừng Zing Me trở lại! Hội nhóm, bạn bè và tưới bông trang cá nhân đã khôi phục đầy đủ. Hãy cùng trải nghiệm và nhận những món quà hấp dẫn!</div>
+      <div class="banner"><div>Sở hữu ngay</div><div class="big">2,000</div><div>Zing Xu khi tham gia trải nghiệm Zing Me phiên bản mới</div><div class="coins">🪙🪙🪙 🐱 🪙🪙🪙</div></div>
+      <div class="post-foot"><a onclick="toast('Cảm ơn anh đã thích!')">👍 Thích</a><a href="#/hoi-nhom">👥 Vào hội nhóm</a><a href="#/ban-be">✿ Tưới bông bạn bè</a></div>
+    </article>${feed}</div>`;
+}
+
+function viewFriends() {
+  const m = me();
+  const friends = m.friends.map(user);
+  const others = db.users.filter(u => u.id !== db.me && !m.friends.includes(u.id));
+  const card = (u, isFriend) => `<div class="person">${av(u,52)}<div style="flex:1">
+    <div class="nm" onclick="location.hash='#/trang/${u.id}'">${esc(u.name)}</div>
+    <div class="muted">@${esc(u.nick)} · ${esc(u.city)} · 🌸 ${u.flowers} bông</div>
+    <div class="muted">${esc(u.mood)}</div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn pink" onclick="location.hash='#/trang/${u.id}'">✿ Tưới bông</button>
+      ${isFriend ? `<button class="btn gray" onclick="removeFriend('${u.id}')">Hủy kết bạn</button>` : `<button class="btn green" onclick="addFriend('${u.id}')">Kết bạn</button>`}
+    </div></div></div>`;
+  $('#main').innerHTML = notice() + tabs('BẠN BÈ') + `<div class="content">
+    <div class="card"><h2>Bạn bè của ${esc(m.name)} (${friends.length})</h2>
+    <input type="text" id="fq" placeholder="Tìm bạn theo tên, nick hoặc thành phố..." oninput="filterFriends()">
+    <div class="grid" id="flist" style="margin-top:14px">${friends.map(u => card(u,true)).join('') || '<div class="empty">Chưa có bạn bè nào</div>'}</div></div>
+    <div class="card"><h2>Gợi ý kết bạn</h2><div class="grid">${others.map(u => card(u,false)).join('') || '<div class="empty">Đã kết bạn hết rồi!</div>'}</div></div></div>`;
+  window._friendCards = friends.map(u => ({ u, html: card(u,true) }));
+}
+function filterFriends() {
+  const q = $('#fq').value.trim().toLowerCase();
+  const list = (window._friendCards || []).filter(({u}) => !q || u.name.toLowerCase().includes(q) || (u.nick||'').toLowerCase().includes(q) || (u.city||'').toLowerCase().includes(q));
+  $('#flist').innerHTML = list.map(x => x.html).join('') || '<div class="empty">Không tìm thấy bạn nào</div>';
+}
+async function addFriend(id) { await api('/api/friends/add', { userId: id }); toast('Đã kết bạn thành công!'); refresh(); }
+async function removeFriend(id) { await api('/api/friends/remove', { userId: id }); toast('Đã hủy kết bạn'); refresh(); }
+
+function viewGroups() {
+  const icons = ['👥','🏠','☁️','🎮','🎵','🌸','🐔','📚'];
+  const card = g => {
+    const joined = g.members.includes(db.me);
+    return `<div class="group-card"><div class="avatar" style="background:${g.color};width:52px;height:52px;font-size:24px;border-radius:10px">${g.icon}</div>
+    <div style="flex:1"><div class="nm" onclick="location.hash='#/nhom/${g.id}'">${esc(g.name)}</div>
+    <div class="muted">${g.members.length} thành viên</div><div>${esc(g.desc)}</div>
+    <div class="row" style="margin-top:8px"><button class="btn" onclick="location.hash='#/nhom/${g.id}'">Vào nhóm</button>
+    ${joined ? `<button class="btn gray" onclick="leaveGroup('${g.id}')">Rời nhóm</button>` : `<button class="btn green" onclick="joinGroup('${g.id}')">Tham gia</button>`}</div></div></div>`;
+  };
+  $('#main').innerHTML = notice() + tabs('') + `<div class="content">
+    <div class="card"><h2>Hội nhóm trên Zing Me (${db.groups.length})</h2><div class="grid">${db.groups.map(card).join('')}</div></div>
+    <div class="card"><h2>Tạo hội nhóm mới</h2>
+      <div class="row"><input type="text" id="groupName" placeholder="Tên hội nhóm...">
+      <select id="groupIcon" style="width:90px">${icons.map(i => `<option>${i}</option>`).join('')}</select></div>
+      <textarea class="box" id="groupDesc" rows="2" placeholder="Giới thiệu nhóm..." style="margin-top:10px"></textarea>
+      <button class="btn green" style="margin-top:10px" onclick="createGroup()">Tạo nhóm</button></div></div>`;
+}
+async function createGroup() {
+  const name = $('#groupName').value.trim();
+  if (!name) { toast('Anh nhập tên nhóm trước đã nhé'); return; }
+  const g = await api('/api/groups', { name, desc: $('#groupDesc').value, icon: $('#groupIcon').value });
+  toast('Đã tạo hội nhóm "' + name + '"!');
+  db = await (await fetch('/api/state')).json(); renderSidebar();
+  location.hash = '#/nhom/' + g.id; route();
+}
+async function joinGroup(id) { await api('/api/groups/join', { groupId: id }); toast('Đã tham gia hội nhóm!'); refresh(); }
+async function leaveGroup(id) { await api('/api/groups/leave', { groupId: id }); toast('Đã rời hội nhóm'); refresh(); }
+
+function viewGroup(id) {
+  const g = db.groups.find(x => x.id === id);
+  if (!g) { $('#main').innerHTML = notice() + '<div class="content"><div class="card empty">Không thấy hội nhóm này. <a href="#/hoi-nhom">Về danh sách nhóm</a></div></div>'; return; }
+  const joined = g.members.includes(db.me);
+  const posts = db.posts.filter(p => p.groupId === id);
+  $('#main').innerHTML = notice() + tabs('') + `<div class="content">
+    <div class="card"><div class="row"><div class="avatar" style="background:${g.color};width:60px;height:60px;font-size:28px;border-radius:12px">${g.icon}</div>
+    <div style="flex:1"><h2 style="margin:0">${esc(g.name)}</h2><div class="muted">${g.members.length} thành viên</div><div>${esc(g.desc)}</div></div>
+    ${joined ? `<button class="btn gray" onclick="leaveGroup('${g.id}')">Rời nhóm</button>` : `<button class="btn green" onclick="joinGroup('${g.id}')">Tham gia nhóm</button>`}</div>
+    <div class="row" style="margin-top:12px;flex-wrap:wrap">${g.members.map(mid => { const u = user(mid); return `<span class="row" style="gap:6px;cursor:pointer" onclick="location.hash='#/trang/${u.id}'">${av(u,28)}<span>${esc(u.name)}</span></span>`; }).join('')}</div></div>
+    ${joined ? `<div class="composer" style="margin:0 0 16px"><textarea id="postText" rows="2" placeholder="Viết gì đó cho hội nhóm..."></textarea>
+      <div class="composer-bar"><span class="sp"></span><button class="btn-share" onclick="postToGroup('${g.id}')">Đăng bài</button></div></div>`
+      : '<div class="card empty">Anh tham gia nhóm để đăng bài nhé.</div>'}
+    ${posts.map(p => postCard(p,false)).join('') || '<div class="card empty">Chưa có bài viết nào trong nhóm.</div>'}
+    <a href="#/hoi-nhom">← Về danh sách hội nhóm</a></div>`;
+}
+async function postToGroup(groupId) {
+  const text = $('#postText').value.trim();
+  if (!text) { toast('Anh viết nội dung trước đã nhé'); return; }
+  await api('/api/posts', { groupId, text });
+  toast('Đã đăng bài lên hội nhóm!');
+  refresh();
+}
+
+function viewProfile(id) {
+  const u = user(id);
+  const wall = db.wall.filter(w => w.to === id);
+  const flowers = ['🌸','🌻','🌼','🌹','🌷','🌺','💐','🌿'];
+  window._flower = window._flower || '🌸';
+  $('#main').innerHTML = notice() + `<div class="cover"><div class="clouds">☁️ ☁️ ☁️</div></div>
+    <div class="profile-head">${av(u,96)}<div style="padding-bottom:6px">
+      <div style="font-size:22px;font-weight:800;color:#1b7fd4">${esc(u.name)}</div>
+      <span class="level">LEVEL 1</span>
+      <div class="muted" style="margin-top:4px">@${esc(u.nick)} · ${esc(u.city)} · ${esc(u.job)}</div></div></div>
+    <div class="content">
+    <div class="card"><div>💭 ${esc(u.mood)}</div>
+      <div class="row" style="margin-top:10px;gap:22px"><span>🌸 <b>${u.flowers}</b> bông đã nhận</span><span>👥 <b>${u.friends.length}</b> bạn bè</span></div></div>
+    <div class="card"><h2>✿ Tưới bông trang cá nhân của ${esc(u.name)}</h2>
+      <div class="flowers">${flowers.map(f => `<button class="flower-btn ${window._flower===f?'sel':''}" onclick="window._flower='${f}';route()">${f}</button>`).join('')}</div>
+      <textarea class="box" id="flowerText" rows="2" placeholder="Viết lời chúc tặng ${esc(u.name)}..."></textarea>
+      <button class="btn pink" style="margin-top:10px" onclick="sendFlower('${u.id}')">Tưới bông ngay</button></div>
+    <div class="card"><h2>Tường nhà (${wall.length})</h2>
+      ${wall.map(w => { const f = user(w.from); return `<div class="wall-item">${av(f,38)}<div>
+        <span class="post-name" onclick="location.hash='#/trang/${f.id}'">${esc(f.name)}</span> đã tưới bông ${w.flower}
+        <div>${esc(w.text)}</div><div class="muted">${esc(w.time)}</div></div></div>`; }).join('') || '<div class="empty">Chưa ai tưới bông. Anh là người đầu tiên nhé!</div>'}
+    </div></div>`;
+}
+async function sendFlower(toId) {
+  const text = $('#flowerText').value.trim();
+  await api('/api/wall/flower', { to: toId, flower: window._flower || '🌸', text });
+  toast('Đã tưới bông thành công! 🌸');
+  refresh();
+}
+
+function viewSimple(title, tab, body) {
+  $('#main').innerHTML = notice() + tabs(tab) + `<div class="content"><div class="card"><h2>${title}</h2>${body}</div></div>`;
+}
+function route() {
+  if (!db) return;
+  renderSidebar();
+  const h = location.hash || '#/';
+  if (h === '#/' || h === '#') return viewHome();
+  if (h === '#/ban-be') return viewFriends();
+  if (h === '#/hoi-nhom') return viewGroups();
+  if (h.startsWith('#/nhom/')) return viewGroup(h.slice(7));
+  if (h.startsWith('#/trang/')) return viewProfile(h.slice(8));
+  if (h === '#/photo') return viewSimple('🖼️ Photo', 'PHOTO', '<p>Album ảnh hoài niệm Zing Me: ảnh bìa, ảnh hội nhóm và những khoảnh khắc 2009-2014.</p><div class="banner" style="margin:14px 0"><div class="coins">🌸 ☁️ 🎮 🌻</div><div>Khu Vườn Trên Mây · Nông Trại Vui Vẻ · Gunny</div></div><p class="muted">Tính năng đăng ảnh sẽ khôi phục ở bản sau. Anh ghé <a href="#/hoi-nhom">hội nhóm</a> chia sẻ kỷ niệm trước nhé!</p>');
+  if (h === '#/blog') return viewSimple('📝 Blog', 'BLOG', db.posts.slice(0,4).map(p => `<div class="wall-item">${av(user(p.author),38)}<div><span class="post-name" onclick="location.hash='#/trang/${p.author}'">${esc(user(p.author).name)}</span><div>${esc(p.text)}</div><div class="muted">${esc(p.time)}</div></div></div>`).join(''));
+  if (h === '#/chat-nhom') return viewSimple('💬 Chat nhóm', '', '<p>Phòng chat của các hội nhóm:</p>' + db.groups.map(g => `<div class="wall-item"><div class="avatar" style="background:${g.color};width:38px;height:38px;border-radius:9px">${g.icon}</div><div><a href="#/nhom/${g.id}"><b>${esc(g.name)}</b></a><div class="muted">${g.members.length} thành viên đang chờ anh vào trò chuyện</div></div></div>`).join(''));
+  if (h === '#/kho-game') return viewSimple('🎮 Kho game', 'GAME', [['☁️','Khu Vườn Trên Mây','#43a047'],['🐟','Nhai Cơ','#8d6e63'],['⚔️','Thiên Hành Kiếm','#6a1b9a'],['🌾','Nông Trại Vui Vẻ','#fb8c00'],['🐔','Gunny','#e53935'],['🏠','Nhà Hàng Vui Vẻ','#1b9bd4']].map(([i,n,c]) => `<div class="wall-item"><div class="avatar" style="background:${c};width:44px;height:44px;border-radius:9px;font-size:20px">${i}</div><div style="flex:1"><b>${n}</b><div class="muted">Game huyền thoại một thời trên Zing Me</div></div><button class="btn green" onclick="toast('Game ${n} sẽ khôi phục ở bản sau anh nhé!')">Chơi ngay</button></div>`).join(''));
+  if (h === '#/mobile') return viewSimple('📱 Zing Me mobile', '', '<p>Bản Zing Me cho điện thoại đang được khôi phục. Hiện anh dùng bản web này trên trình duyệt điện thoại cũng rất mượt rồi!</p>');
+  if (h === '#/thinh-thay') return viewSimple('🔮 Thỉnh Thầy', '', '<p>Thầy phán hôm nay: Anh Thanh nên ghé tưới bông cho bạn bè, vận may sẽ tới! 🌸</p><button class="btn" style="margin-top:10px" onclick="location.hash=\'#/ban-be\'">Đi tưới bông ngay</button>');
+  if (h === '#/chia-se-file') return viewSimple('📁 Chia sẻ file', '', '<p>Chia sẻ file với bạn bè và hội nhóm sẽ khôi phục ở bản sau.</p>');
+  if (h === '#/qua-tang') return viewSimple('🎁 Quà Tặng', '', '<p>Tặng quà cho bạn bè bằng cách tưới bông lên trang cá nhân của họ nhé anh!</p><button class="btn pink" style="margin-top:10px" onclick="location.hash=\'#/ban-be\'">Chọn bạn để tặng</button>');
+  viewHome();
+}
+window.addEventListener('hashchange', route);
+load();
+</script>
+</body>
+</html>
