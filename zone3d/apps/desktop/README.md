@@ -9,4 +9,4 @@ Yêu cầu an toàn:
 - Kiểm tra mọi tham số giao tiếp giữa tiến trình.
 - Không đưa khóa dịch vụ AI vào mã giao diện hoặc kho mã nguồn.
 
-Giao diện dùng tiếng Việt có dấu, phông Be Vietnam Pro và bộ quy tắc kính mờ tại `src/styles/zone3d-theme.css`.
+Giao diện dùng tiếng Việt có dấu, phông Times New Roman cho toàn bộ nội dung hiển thị và bộ quy tắc kính mờ tại `src/styles/zone3d-theme.css`.
