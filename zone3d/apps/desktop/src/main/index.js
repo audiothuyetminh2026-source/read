@@ -1,13 +1,16 @@
 import { app, BrowserWindow, ipcMain, dialog, shell } from "electron";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { readFile, writeFile } from "node:fs/promises";
 import { loadCatalog } from "@zone3d/bim-core";
-import { checkForUpdate, downloadVerifiedUpdate } from "@zone3d/updater";
+import { checkForUpdate, downloadVerifiedUpdate, type UpdateInfo } from "@zone3d/updater";
 
-let win;
+const __dirname = dirname(fileURLToPath(import.meta.url));
+let win: BrowserWindow | undefined;
 let dirty = false;
-const items = new Map();
+let latestVerifiedUpdate: UpdateInfo | null = null;
+const items = new Map<string, { path: string; name: string; format: string }>();
 
 function createWindow() {
   win = new BrowserWindow({
@@ -24,8 +27,8 @@ function createWindow() {
       sandbox: true
     }
   });
-  if (process.env.ELECTRON_RENDERER_URL) win.loadURL(process.env.ELECTRON_RENDERER_URL);
-  else win.loadFile(join(__dirname, "../renderer/index.html"));
+  if (process.env.ELECTRON_RENDERER_URL) void win.loadURL(process.env.ELECTRON_RENDERER_URL);
+  else void win.loadFile(join(__dirname, "../renderer/index.html"));
 }
 
 app.whenReady().then(async () => {
@@ -41,12 +44,12 @@ app.whenReady().then(async () => {
         items.set(item.id, { path: item.geometryAssetPath, name: item.name, format: item.fileFormat });
       }
     }
-    win.webContents.send("catalog:ready", listCatalog());
+    win?.webContents.send("catalog:ready", listCatalog());
   } catch (error) {
     console.error("Zone3D catalog load failed", error);
   }
   app.on("activate", () => {
-    if (!BrowserWindow.getAllWindows().length) createWindow();
+    if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
 });
 
@@ -59,20 +62,20 @@ function listCatalog() {
 }
 
 ipcMain.handle("catalog:list", listCatalog);
-ipcMain.handle("catalog:asset", async (_event, id) => {
+ipcMain.handle("catalog:asset", async (_event, id: string) => {
   const item = items.get(id);
   if (!item) throw new Error("Tài sản chưa có mesh tương thích; Zone3D không tạo khối hộp giả.");
   return { name: item.name, format: item.format, bytes: new Uint8Array(await readFile(item.path)) };
 });
-ipcMain.handle("drawing:dirty", (_event, value) => {
+ipcMain.handle("drawing:dirty", (_event, value: boolean) => {
   dirty = Boolean(value);
   return dirty;
 });
-ipcMain.handle("drawing:save", async (_event, bytes) => {
+ipcMain.handle("drawing:save", async (_event, bytes: Uint8Array) => {
   if (!(bytes instanceof Uint8Array) || bytes.byteLength === 0) {
     throw new Error("Dữ liệu bản vẽ GLB không hợp lệ.");
   }
-  const result = await dialog.showSaveDialog(win, {
+  const result = await dialog.showSaveDialog(win!, {
     title: "Lưu bản vẽ Zone3D",
     defaultPath: "Ban-ve-Zone3D.glb",
     filters: [{ name: "Mô hình 3D GLB", extensions: ["glb"] }]
@@ -82,16 +85,21 @@ ipcMain.handle("drawing:save", async (_event, bytes) => {
   dirty = false;
   return { saved: true, filePath: result.filePath };
 });
-ipcMain.handle("update:check", () => checkForUpdate({
-  owner: "audiothuyetminh2026-source",
-  repo: "read",
-  branch: process.env.ZONE3D_RELEASE_BRANCH || "main",
-  currentVersion: app.getVersion(),
-  currentCommit: process.env.ZONE3D_COMMIT
-}));
-ipcMain.handle("update:install", async (_event, info) => {
+ipcMain.handle("update:check", async () => {
+  latestVerifiedUpdate = await checkForUpdate({
+    owner: "audiothuyetminh2026-source",
+    repo: "read",
+    branch: process.env.ZONE3D_RELEASE_BRANCH || "main",
+    currentVersion: app.getVersion(),
+    currentCommit: process.env.ZONE3D_COMMIT
+  });
+  return latestVerifiedUpdate;
+});
+ipcMain.handle("update:install", async () => {
+  // Never trust a renderer-supplied URL/checksum; install only the last result fetched by main.
+  const info = latestVerifiedUpdate;
   if (dirty) {
-    await dialog.showMessageBox(win, {
+    await dialog.showMessageBox(win!, {
       type: "warning",
       title: "Bản vẽ chưa lưu",
       message: "Cập nhật bị chặn để bảo vệ dữ liệu. Hãy lưu bản vẽ trước.",
@@ -99,12 +107,17 @@ ipcMain.handle("update:install", async (_event, info) => {
     });
     return { cancelled: true, reason: "Bản vẽ chưa được lưu." };
   }
-  if (!info?.asset || !info?.sha256) {
+  if (!info?.asset || !info.sha256) {
     return { cancelled: true, reason: "Release chưa có bộ cài Windows và SHA-256 hợp lệ." };
   }
-  const installerPath = join(tmpdir(), info.asset.name);
+  const assetUrl = new URL(info.asset.browser_download_url);
+  if (assetUrl.protocol !== "https:" || assetUrl.hostname !== "github.com") {
+    throw new Error("Tệp cập nhật không đến từ GitHub HTTPS.");
+  }
+  const safeName = info.asset.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const installerPath = join(tmpdir(), safeName);
   const verifiedPath = await downloadVerifiedUpdate(info, installerPath);
-  const choice = await dialog.showMessageBox(win, {
+  const choice = await dialog.showMessageBox(win!, {
     type: "info",
     title: "Bản cập nhật đã xác minh",
     message: "Mã SHA-256 hợp lệ. Bạn có muốn mở bộ cài Windows không?",
@@ -116,7 +129,7 @@ ipcMain.handle("update:install", async (_event, info) => {
   if (error) throw new Error(error);
   return { opened: true };
 });
-ipcMain.handle("update:details", async (_event, url) => {
+ipcMain.handle("update:details", async (_event, url: string) => {
   const parsed = new URL(url);
   if (parsed.protocol !== "https:" || parsed.hostname !== "github.com") {
     throw new Error("Chỉ cho phép mở liên kết GitHub HTTPS.");
