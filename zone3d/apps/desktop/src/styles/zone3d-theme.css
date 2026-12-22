@@ -1,0 +1,30 @@
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+  color: #f6f7ff;
+  color-scheme: dark;
+  --nen-chinh: #080d1c;
+  --nen-phu: #10182b;
+  --kinh-nen: rgba(18, 27, 48, .66);
+  --kinh-vien: rgba(180, 205, 255, .18);
+  --xanh-neon: #35e8ff;
+  --hong-neon: #ff5bd6;
+  --chu-chinh: #f6f7ff;
+  --chu-phu: #b8c2d9;
+  --bong-mem: 0 18px 48px rgba(0, 0, 0, .32);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: radial-gradient(ellipse at 18% 12%, rgba(53,232,255,.13), transparent 42%), radial-gradient(ellipse at 82% 88%, rgba(255,91,214,.12), transparent 40%), var(--nen-chinh); color: var(--chu-chinh); font-family: 'Be Vietnam Pro','Inter',sans-serif; }
+.zone3d-panel { background: var(--kinh-nen); border: 1px solid var(--kinh-vien); border-radius: 18px; box-shadow: var(--bong-mem); backdrop-filter: blur(22px) saturate(145%); -webkit-backdrop-filter: blur(22px) saturate(145%); }
+.zone3d-accent { box-shadow: 0 0 0 1px rgba(53,232,255,.42), 0 0 24px rgba(53,232,255,.18), 0 0 34px rgba(255,91,214,.10); }
+.zone3d-button { color: #fff; border: 1px solid rgba(53,232,255,.42); background: linear-gradient(110deg, rgba(53,232,255,.16), rgba(255,91,214,.14)); border-radius: 12px; transition: transform .18s ease, box-shadow .22s ease, border-color .22s ease; }
+.zone3d-button:hover { transform: translateY(-1px); border-color: var(--xanh-neon); box-shadow: 0 0 22px rgba(53,232,255,.22), 0 0 26px rgba(255,91,214,.12); }
+.zone3d-object-enter { animation: zone3d-appear .34s cubic-bezier(.2,.75,.25,1) both; }
+.zone3d-object-hover { filter: drop-shadow(0 0 7px rgba(53,232,255,.85)) drop-shadow(0 0 12px rgba(255,91,214,.38)); }
+.zone3d-object-selected { filter: drop-shadow(0 0 9px rgba(53,232,255,.95)) drop-shadow(0 0 18px rgba(255,91,214,.48)); }
+.zone3d-place-confirm { animation: zone3d-place .42s ease-out both; }
+.zone3d-grid-fade { opacity: var(--zone3d-grid-opacity, .28); transition: opacity .2s ease; }
+@keyframes zone3d-appear { from { opacity: 0; transform: translateY(7px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes zone3d-place { 0% { opacity: .25; transform: translateY(-12px) scale(.98); } 70% { opacity: 1; transform: translateY(2px) scale(1.015); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

@@ -1,43 +1,39 @@
-# Development roadmap
+# Lộ trình phát triển Zone3D
 
-## M0 — Foundation (current)
-- [x] Create isolated development branch.
-- [x] Define architecture and package boundaries.
-- [ ] Pin and import complete Chili3D upstream source.
-- [ ] Install dependencies and run upstream checks/build.
+## Mốc 0 — Nền tảng
+- [x] Tạo nhánh phát triển riêng.
+- [x] Xây dựng mô hình BIM ban đầu và kiểm tra dữ liệu.
+- [x] Tạo máy chủ MCP và danh mục nội thất mẫu.
+- [ ] Hoàn thiện bộ dựng hình và tích hợp tài sản 3D thực tế.
 
-## M1 — Desktop shell
-- [ ] Windows 10 x64 desktop host.
-- [ ] Secure preload/API boundary.
-- [ ] Project open/save and crash-safe recovery.
-- [ ] Installer and portable development build.
+## Mốc 1 — Ứng dụng máy tính
+- [ ] Cửa sổ Windows 64-bit và giao tiếp an toàn.
+- [ ] Mở, lưu dự án và phục hồi khi lỗi.
+- [ ] Đóng gói bộ cài và bản chạy thử.
 
-## M2 — Architecture/BIM MVP
-- [ ] Levels and grids.
-- [ ] Parametric walls with openings.
-- [ ] Slabs, columns and beams.
-- [ ] Doors and windows hosted by walls.
-- [ ] Rooms, areas and schedules.
-- [ ] Undo/redo and persistence tests.
+## Mốc 2 — Kiến trúc và BIM
+- [ ] Tầng và lưới trục.
+- [ ] Tường tham số, ô cửa và cửa sổ.
+- [ ] Sàn, cột, dầm và mái.
+- [ ] Phòng, diện tích và bảng thống kê.
+- [ ] Hoàn tác/làm lại và kiểm thử lưu trữ.
 
-## M3 — Interior design
-- [ ] Materials and finishes.
-- [ ] Furniture/library placement.
-- [ ] Room layout and dimensions.
-- [ ] Basic quantity takeoff.
+## Mốc 3 — Thiết kế nội thất
+- [ ] Vật liệu và lớp hoàn thiện.
+- [ ] Thư viện vật dụng 3D và bố trí phòng.
+- [ ] Kích thước, khoảng hở và kiểm tra va chạm.
+- [ ] Bóc tách khối lượng cơ bản.
 
-## M4 — AI and MCP
-- [ ] Local provider adapter (OpenAI-compatible local endpoint).
-- [ ] Cloud provider adapter with user-managed credentials.
-- [ ] CAD-aware command planner and confirmation layer.
-- [ ] MCP tools for project inspection and safe modeling actions.
-- [ ] Audit log and project-scoped permissions.
+## Mốc 4 — Trợ lý và MCP
+- [ ] Kết nối mô hình AI cục bộ.
+- [ ] Kết nối dịch vụ AI đám mây bằng khóa do người dùng quản lý.
+- [ ] Lập kế hoạch thao tác và yêu cầu xác nhận.
+- [ ] Nhật ký thao tác và phân quyền theo dự án.
 
-## M5 — Exchange and release
-- [ ] STEP/STL/IGES import/export validation.
-- [ ] DXF import/export validation.
-- [ ] DWG via a legally and technically verified converter/SDK.
-- [ ] Windows packaging and regression suite.
-- [ ] Performance pass for 16 GB RAM baseline.
+## Mốc 5 — Trao đổi và phát hành
+- [ ] Kiểm thử nhập/xuất STEP, STL, IGES.
+- [ ] Kiểm thử nhập/xuất DXF.
+- [ ] Xác minh bộ chuyển đổi DWG.
+- [ ] Đóng gói Windows và kiểm thử hồi quy.
 
-A roadmap checkbox is only marked complete after code and automated tests exist.
+Chỉ đánh dấu hoàn thành khi mã nguồn và kiểm thử tự động đã tồn tại, đồng thời kết quả chạy đã được xác nhận.

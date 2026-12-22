@@ -1,13 +1,13 @@
-# BIM core
+# Lõi mô hình công trình
 
-Domain package for architectural objects and building metadata. It must remain independent of UI components and must not own CAD-kernel geometry algorithms.
+Gói nghiệp vụ cho đối tượng kiến trúc, nội thất và dữ liệu công trình. Gói này độc lập với giao diện.
 
-Planned modules:
-- units and dimension validation
-- levels and grids
-- wall/slab/column/beam/roof/opening entities
-- rooms and spatial calculations
-- material/classification metadata
-- serialization and schema migrations
+Các nhóm dữ liệu gồm:
+- Tầng, lưới trục và đơn vị đo.
+- Tường, sàn, cột, dầm, mái và ô mở.
+- Cửa, cửa sổ, cầu thang và thang máy.
+- Phòng, diện tích và thể tích.
+- Vật dụng nội thất, vật liệu và phân loại.
+- Kiểm tra dữ liệu, lưu trữ và nâng cấp lược đồ.
 
-All geometry creation must be delegated to the pinned CAD foundation through an adapter.
+Mọi đối tượng phải được kiểm tra trước khi lưu hoặc đưa vào cảnh 3D.

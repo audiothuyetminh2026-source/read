@@ -1,12 +1,12 @@
-# Desktop application
+# Ứng dụng Zone3D trên máy tính
 
-The desktop host will wrap the Chili3D web renderer in a hardened Windows desktop shell.
+Ứng dụng máy tính sẽ cung cấp giao diện thiết kế 2D/3D, quản lý dự án và kết nối máy chủ MCP.
 
-Security requirements:
-- Keep `nodeIntegration` disabled in renderer windows.
-- Enable context isolation and sandboxing.
-- Expose only typed, minimal preload APIs.
-- Validate all IPC arguments.
-- Do not place provider keys in renderer code or source control.
+Yêu cầu an toàn:
+- Tắt quyền truy cập Node.js trực tiếp trong cửa sổ giao diện.
+- Bật cô lập ngữ cảnh và chế độ hộp cát.
+- Chỉ cung cấp các hàm giao tiếp có kiểu dữ liệu và phạm vi tối thiểu.
+- Kiểm tra mọi tham số giao tiếp giữa tiến trình.
+- Không đưa khóa dịch vụ AI vào mã giao diện hoặc kho mã nguồn.
 
-This package is intentionally a design placeholder until the full upstream workspace is integrated and its existing build system is verified.
+Giao diện dùng tiếng Việt có dấu, phông Be Vietnam Pro và bộ quy tắc kính mờ tại `src/styles/zone3d-theme.css`.

@@ -1,14 +1,1 @@
-{
-  "name": "@zone3d/bim-core",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run"
-  },
-  "devDependencies": {
-    "typescript": "^5.7.3",
-    "vitest": "^2.1.8"
-  }
-}
+{"name":"@zone3d/bim-core","version":"0.2.0","private":true,"type":"module","main":"./dist/index.js","types":"./dist/index.d.ts","exports":{".":{"types":"./dist/index.d.ts","import":"./dist/index.js"}},"scripts":{"typecheck":"tsc --noEmit","build":"tsc -p tsconfig.build.json","test":"vitest run"},"devDependencies":{"@types/node":"^22.13.10","typescript":"^5.7.3","vitest":"^2.1.8"}}

@@ -1,12 +1,9 @@
-# Third-party licensing
+# Theo dõi giấy phép bên thứ ba
 
-The intended CAD foundation is https://github.com/xiangechen/chili3d.
+Trước khi tích hợp hoặc phân phối bất kỳ thư viện, bộ dựng hình hay bộ chuyển đổi dữ liệu nào:
+- Giữ nguyên thông báo bản quyền và giấy phép gốc.
+- Kiểm tra điều khoản giấy phép của từng thành phần.
+- Ghi nhận phiên bản, nguồn tải và các phụ thuộc.
+- Đánh giá nghĩa vụ khi phân phối phần mềm hoặc cung cấp dịch vụ qua mạng.
 
-Before copying or linking upstream source:
-- preserve all copyright and license notices;
-- review the repository's AGPL-3.0 terms;
-- review the separate license for the WASM/C++ component;
-- document every additional dependency and its license;
-- obtain legal review before distributing binaries or operating a modified network service.
-
-This file is a tracking note, not legal advice.
+Tài liệu này là ghi chú theo dõi, không thay thế tư vấn pháp lý.
