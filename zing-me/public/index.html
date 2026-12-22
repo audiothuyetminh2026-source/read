@@ -135,7 +135,7 @@ body{background:#fff;color:#333;font:12px Tahoma,Arial,sans-serif}
   <button class="hamburger" onclick="location.hash='#/'" title="Trang chủ">☰</button>
   <div class="logo" onclick="location.hash='#/'"><span class="z">Z</span><span class="i">i</span><span class="n">n</span><span class="g">g</span><span class="me">me</span><span class="star">★</span></div>
   <div class="search"><input id="q" type="text" placeholder="Tìm game, ứng dụng hoặc người nào đó" onkeydown="if(event.key==='Enter')doSearch()"><button onclick="doSearch()">🔍</button></div>
-  <nav class="topnav"><a href="#/kho-game">GAME</a><a href="#/">NEWS</a><a href="#/blog">MP3</a></nav>
+  <nav class="topnav"><a href="#/kho-game">GAME</a><a href="#/">NEWS</a></nav>
 </div></header>
 <div class="wrap">
   <aside class="sidebar" id="sidebar"></aside>
@@ -175,7 +175,7 @@ function renderClassicRight() {
       ${birthdays.map(u => `<div class="cr-row">${av(u,25)}<div><a href="#/trang/${u.id}">${esc(u.name)}</a><div class="cr-note">Gửi lời chúc</div></div></div>`).join('')}
     </div>
     <div class="cr-box"><div class="cr-title">Tìm bạn từ mạng khác</div><div class="cr-note">Tìm thêm bạn bè và kết nối lại với những người quen cũ trên Zing Me.</div></div>
-    <div class="cr-box"><div class="cr-title">Ứng dụng nổi bật</div><div class="cr-note">🎮 Khu Vườn Trên Mây<br>🐔 Gunny<br>🌾 Nông Trại Vui Vẻ<br>🎵 Zing MP3</div></div>`;
+    <div class="cr-box"><div class="cr-title">Ứng dụng nổi bật</div><div class="cr-note">🎮 Khu Vườn Trên Mây<br>🐔 Gunny<br>🌾 Nông Trại Vui Vẻ</div></div>`;
 }
 function renderSidebar() {
   renderClassicRight();
