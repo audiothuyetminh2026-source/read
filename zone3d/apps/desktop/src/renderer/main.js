@@ -156,7 +156,9 @@ function renderItems(items) {
   for (const item of items) {
     const button = document.createElement("button");
     button.className = "item";
-    button.textContent = item.name + " · " + item.format.toUpperCase();
+    button.textContent = item.name + " · " + item.format.toUpperCase() + (item.availableMesh ? "" : " · Chưa có mesh");
+    button.title = item.category + " | " + item.relativePath + (item.availableMesh ? "" : " | Cần bổ sung GLB/GLTF/OBJ/FBX");
+    button.disabled = !item.availableMesh;
     button.onclick = () => add(item).catch((error) => toast(String(error)));
     list.append(button);
   }
@@ -175,7 +177,7 @@ document.querySelector("#search").oninput = (event) => {
 function setDirty(){drawingDirty=true;void window.zone3d.setDrawingDirty(true);}
 function makeBox(name, x,y,z,w,h,d,color="#78cde2"){
  const mesh=new T.Mesh(new T.BoxGeometry(Math.max(.1,w),Math.max(.1,h),Math.max(.1,d)),new T.MeshStandardMaterial({color,roughness:.7}));
- mesh.name=name;mesh.position.set(x,y+h/2,z);mesh.castShadow=true;mesh.receiveShadow=true;drawingRoot.add(mesh);objects.push(mesh);setDirty();return mesh;
+ mesh.name=name;mesh.position.set(x,y+h/2,z);mesh.castShadow=true;mesh.receiveShadow=true;drawingRoot.add(mesh);objects.push(mesh);undoStack.push(mesh);redoStack.length=0;setDirty();return mesh;
 }
 function worldPoint(event){
  const r=renderer3d.domElement.getBoundingClientRect();const p=new T.Vector2((event.clientX-r.left)/r.width*2-1,-(event.clientY-r.top)/r.height*2+1);
