@@ -430,7 +430,7 @@ function viewChatRoom(id){const r=(db.chatRooms||[]).find(x=>x.id===id);if(!r){v
   $('#main').innerHTML=notice()+`<div class="content"><div class="card"><h2>💬 ${esc(r.name)}</h2><div class="muted">Thành viên: ${(r.members||[]).map(mid=>esc(user(mid).name)).join(' · ')||'Chưa có'}</div>
   ${joined?`<div class="chat-log" id="chatLog">${(r.messages||[]).map(m=>`<div class="chat-bubble ${m.author===db.me?'mine':''}"><b>${esc(user(m.author).name)}</b><div>${esc(m.text)}</div><small class="muted">${esc(m.time)}</small></div>`).join('')||'Chưa có tin nhắn. Hãy bắt đầu trò chuyện!'}</div>
   <div class="row"><input id="chatText" type="text" placeholder="Nhập tin nhắn..." onkeydown="if(event.key==='Enter')sendChat('${id}')"><button class="btn green" onclick="sendChat('${id}')">Gửi</button><button class="btn gray" onclick="refresh()">Làm mới</button></div>`
-  :`<p style="margin:12px 0">Tham gia phòng để xem và gửi tin nhắn.</p><button class="btn green" onclick="joinChat('${id}')">Tham gia phòng</button>`}</div><a href="#/chat-nhom">← Danh sách phòng</a></div>`;}
+  :`<p style="margin:12px 0">Tham gia phòng để xem và gửi tin nhắn.</p><button class="btn green" onclick="joinChat('${id}')">Tham gia phòng</button>`}</div><a href="#/chat-nhom">← Danh sách phòng</a></div>`;if(joined)window._chatTimer=setInterval(()=>{if(location.hash==='#/chat-nhom/'+id)refresh();},3000);}
 let gardenScore=0, gardenHarvest=0;
 function viewGames(){const games=[['☁️','Khu Vườn Trên Mây','Game trồng cây hoài niệm'],['🌾','Nông Trại Vui Vẻ','Trồng trọt và thu hoạch'],['🐔','Gunny','Game bắn gà tọa độ'],['🍲','Nhà Hàng Vui Vẻ','Quản lý nhà hàng'],['🐟','Nhai Cơ','Game giải trí cổ điển']];
   $('#main').innerHTML=notice()+tabs('GAME')+`<div class="content"><div class="card"><h2>🎮 Kho game hoài niệm</h2>${games.map(([i,n,d])=>`<div class="wall-item"><div class="game-ic" style="background:#43a047;width:44px;height:44px">${i}</div><div><b>${n}</b><div class="muted">${d}</div></div></div>`).join('')}</div>
@@ -442,6 +442,7 @@ function viewSimple(title, tab, body) {
   $('#main').innerHTML = notice() + tabs(tab) + `<div class="content"><div class="card"><h2>${title}</h2>${body}</div></div>`;
 }
 function route() {
+  if (window._chatTimer) { clearInterval(window._chatTimer); window._chatTimer = null; }
   if (!db) return;
   renderSidebar();
   const h = location.hash || '#/';
