@@ -10,3 +10,7 @@ Yêu cầu an toàn:
 - Không đưa khóa dịch vụ AI vào mã giao diện hoặc kho mã nguồn.
 
 Giao diện dùng tiếng Việt có dấu, phông Times New Roman cho toàn bộ nội dung hiển thị và bộ quy tắc kính mờ tại `src/styles/zone3d-theme.css`.
+
+
+## Desktop host (đang tích hợp)
+Electron + Three.js đã được bổ sung ở `apps/desktop`. Mesh GLB/GLTF/OBJ/FBX được tải vào cảnh; updater chạy trong tiến trình chính và hiển thị hộp thoại trong cửa sổ. Đóng gói Windows được cấu hình qua workflow `.github/workflows/zone3d-windows.yml`. RFA/RVT cần Revit/APS hoặc bộ chuyển đổi được cấp phép; chưa tuyên bố hỗ trợ chuyển đổi trực tiếp.

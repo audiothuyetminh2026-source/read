@@ -1,0 +1,31 @@
+name: Zone3D Windows Package
+on:
+  push:
+    branches: [feature/zone3d-architecture]
+    paths: ["zone3d/**", ".github/workflows/zone3d-windows.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["zone3d/**", ".github/workflows/zone3d-windows.yml"]
+jobs:
+  windows-package:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: zone3d
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: zone3d/package-lock.json
+      - run: npm install --no-audit --no-fund
+      - run: npm run build --workspace @zone3d/bim-core
+      - run: npm run build --workspace @zone3d/updater
+      - run: npm run dist:win --workspace @zone3d/desktop
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Zone3D-Windows-Installer
+          path: zone3d/apps/desktop/release/*.exe
+          if-no-files-found: error
+          retention-days: 14
