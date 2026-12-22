@@ -72,9 +72,37 @@ async function request(base, route, body) {
     assert.equal(state.users.find(u => u.id === 'hang').flowers, before + 1);
     assert(state.wall.some(w => w.to === 'hang' && w.text === 'Smoke test flower' && w.flower === '🌻'));
 
+
+    // Photo: create from URL, like and comment; all records persist in state.
+    const photo = await request(base, '/api/photos', { image: 'https://example.com/test.jpg', caption: 'Smoke photo' });
+    await request(base, '/api/photos/like', { photoId: photo.id });
+    await request(base, '/api/photos/comment', { photoId: photo.id, text: 'Nice photo' });
+    state = await request(base, '/api/state');
+    assert.equal(state.photos.find(p => p.id === photo.id).likes, 1);
+    assert.equal(state.photos.find(p => p.id === photo.id).comments[0].text, 'Nice photo');
+
+    // Blog: create article, like and comment.
+    const blog = await request(base, '/api/blog', { title: 'Smoke blog', content: 'A test article' });
+    await request(base, '/api/blog/like', { blogId: blog.id });
+    await request(base, '/api/blog/comment', { blogId: blog.id, text: 'Great read' });
+    state = await request(base, '/api/state');
+    assert.equal(state.blogs.find(b => b.id === blog.id).likes, 1);
+    assert.equal(state.blogs.find(b => b.id === blog.id).comments[0].text, 'Great read');
+
+    // Chat: create room, send message and verify member/message persistence.
+    const room = await request(base, '/api/chat/rooms', { name: 'Smoke chat room' });
+    assert(room.members.includes(state.me));
+    await request(base, '/api/chat/messages', { roomId: room.id, text: 'Hello group' });
+    state = await request(base, '/api/state');
+    assert.equal(state.chatRooms.find(r => r.id === room.id).messages[0].text, 'Hello group');
+    assert(state.chatRooms.find(r => r.id === room.id).members.includes(state.me));
+
     console.log('PASS: groups create/join/leave/post');
     console.log('PASS: friends add/remove (symmetric)');
     console.log('PASS: profile flower count/wall persistence');
+    console.log('PASS: Photo upload URL/like/comment persistence');
+    console.log('PASS: Blog create/like/comment persistence');
+    console.log('PASS: Chat room/member/message persistence');
     console.log('PASS: original repository data.json was not used or modified');
   } finally {
     if (child) child.kill();
