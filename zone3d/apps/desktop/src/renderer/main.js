@@ -208,8 +208,8 @@ function activateTool(next){
  if(next==="catalog"){document.querySelector("#search").focus();toast("Chọn vật dụng trong Kho Kiến Trúc để chèn vào cảnh.");return;}
  if(next==="open"){document.querySelector("#open-file").click();return;}
  if(next==="zoom"){camera.position.multiplyScalar(.8);controls.update();return;}
- if(next==="move"&&selected){selected.position.x+=1;setDirty();return;}
- if(next==="rotate"&&selected){selected.rotation.y+=Math.PI/4;setDirty();return;}
+ if(next==="move"&&selected){const before=selected.position.clone();selected.position.x+=1;const after=selected.position.clone();undoStack.push({undo:()=>selected?.position.copy(before),redo:()=>selected?.position.copy(after)});redoStack.length=0;setDirty();return;}
+ if(next==="rotate"&&selected){const before=selected.rotation.clone();selected.rotation.y+=Math.PI/4;const after=selected.rotation.clone();undoStack.push({undo:()=>selected?.rotation.copy(before),redo:()=>selected?.rotation.copy(after)});redoStack.length=0;setDirty();return;}
  tool=next;firstPoint=null;document.querySelectorAll(".tool").forEach(b=>b.classList.toggle("active",b.dataset.tool===next));
  const messages={wall:"Nhấp hai điểm để vẽ tường.",floor:"Nhấp hai góc để tạo sàn.",beam:"Nhấp hai điểm để tạo dầm.",room:"Nhấp hai góc để tạo phòng.",measure:"Nhấp hai điểm để đo.",column:"Nhấp vị trí đặt cột.",door:"Nhấp vị trí đặt cửa.",window:"Nhấp vị trí đặt cửa sổ.",stairs:"Nhấp vị trí đặt cầu thang.",elevator:"Nhấp vị trí đặt thang máy.",roof:"Nhấp vị trí đặt mái."};if(messages[next])toast(messages[next]);
 }
