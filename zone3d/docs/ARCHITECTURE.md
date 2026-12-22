@@ -21,7 +21,7 @@
 Mỗi đối tượng cần có mã ổn định, loại, tầng, tham chiếu hình học, kích thước, vật liệu, phân loại, quan hệ tham số và thông tin nguồn tạo.
 
 ## Giao diện và hiệu ứng
-- Phông Be Vietnam Pro, dự phòng Inter; mọi nhãn hiển thị bằng tiếng Việt có dấu.
+- Phông Times New Roman cho toàn bộ giao diện và nhãn; mọi nội dung hiển thị bằng tiếng Việt có dấu.
 - Tấm kính mờ trong suốt, nền tối, chữ trắng, điểm nhấn xanh neon và hồng.
 - Đối tượng xuất hiện mượt khi tạo; viền sáng khi rê chuột/chọn; bóng đổ mềm.
 - Camera chuyển động có giảm chấn; lưới nền giảm độ đậm theo khoảng cách/độ thu phóng.
