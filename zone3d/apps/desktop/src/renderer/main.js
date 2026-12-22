@@ -8,7 +8,12 @@ import "./style.css";
 
 const app = document.querySelector("#app");
 app.innerHTML = `
-  <header class="glass top"><b class="logo">Z</b><div><strong>Zone3D</strong><small>THIẾT KẾ KIẾN TRÚC & NỘI THẤT</small></div><button id="save">Lưu bản vẽ</button><button id="check">Kiểm tra cập nhật</button></header>
+  <header class="glass top"><b class="logo">Z</b><div><strong>Zone3D</strong><small>THIẾT KẾ KIẾN TRÚC & NỘI THẤT</small></div><nav class="menu"><button data-menu="Tệp">Tệp</button><button data-menu="Chỉnh sửa">Chỉnh sửa</button><button data-menu="Hiển thị">Hiển thị</button><button data-menu="Cửa sổ">Cửa sổ</button><button data-menu="Trợ giúp">Trợ giúp</button></nav><button id="save">Lưu bản vẽ</button><button id="check">Kiểm tra cập nhật</button></header>
+  <nav class="glass toolbar" id="toolbar">
+  <section><b>Điều hướng</b><button class="tool active" data-tool="select" title="Chọn đối tượng">↖<small>Chọn</small></button><button class="tool" data-tool="move" title="Di chuyển đối tượng">✥<small>Di chuyển</small></button><button class="tool" data-tool="rotate" title="Xoay đối tượng">⟳<small>Xoay</small></button><button class="tool" data-tool="zoom" title="Thu phóng khung nhìn">⌕<small>Thu phóng</small></button></section>
+  <section><b>Kết cấu</b><button class="tool" data-tool="wall" title="Vẽ tường bằng hai điểm">▰<small>Vẽ tường</small></button><button class="tool" data-tool="floor" title="Vẽ sàn bằng hai góc">▱<small>Vẽ sàn</small></button><button class="tool" data-tool="column" title="Đặt cột">▮<small>Cột</small></button><button class="tool" data-tool="beam" title="Vẽ dầm bằng hai điểm">━<small>Dầm</small></button><button class="tool" data-tool="door" title="Đặt cửa đi">▣<small>Cửa đi</small></button><button class="tool" data-tool="window" title="Đặt cửa sổ">▤<small>Cửa sổ</small></button><button class="tool" data-tool="stairs" title="Đặt cầu thang">▥<small>Cầu thang</small></button><button class="tool" data-tool="elevator" title="Đặt thang máy">▦<small>Thang máy</small></button><button class="tool" data-tool="roof" title="Đặt mái">⌂<small>Mái</small></button><button class="tool" data-tool="room" title="Vẽ phòng bằng hai góc">□<small>Phòng</small></button></section>
+  <section><b>Thao tác</b><button class="tool" data-tool="measure" title="Đo khoảng cách giữa hai điểm">↔<small>Đo kích thước</small></button><button class="tool" data-tool="catalog" title="Chèn vật dụng từ Kho Kiến Trúc">▧<small>Chèn vật dụng</small></button><button class="tool" data-tool="delete" title="Xóa đối tượng">⌫<small>Xóa</small></button><button class="tool" data-tool="undo" title="Hoàn tác">↶<small>Hoàn tác</small></button><button class="tool" data-tool="redo" title="Làm lại">↷<small>Làm lại</small></button><button class="tool" data-tool="save" title="Lưu bản vẽ">💾<small>Lưu</small></button><button class="tool" data-tool="open" title="Mở GLB/GLTF/OBJ">📂<small>Mở</small></button><button class="tool" data-tool="export" title="Xuất GLB">⇩<small>Xuất file</small></button></section></nav>
+  <input id="open-file" type="file" accept=".glb,.gltf,.obj" hidden><div id="menu-toast" class="glass menu-toast hidden"></div>
   <aside class="glass side"><h2>Kho Kiến Trúc</h2><input id="search" placeholder="Tìm vật dụng"><div id="items">Đang tải...</div><p>GLB / GLTF / OBJ / FBX hiển thị mesh thực. RFA / RVT cần bộ chuyển đổi Revit được cấp phép.</p></aside>
   <main id="view"><span class="glass tag">MÔ HÌNH 3D · ZONE3D</span></main>
   <aside class="glass right"><h2>Thuộc tính</h2><p id="selected">Chưa chọn vật thể</p><label><input id="automatic" type="checkbox"> Tự động kiểm tra cập nhật</label><p>Kiểm tra khi mở ứng dụng và mỗi 6 giờ.</p></aside>
@@ -167,31 +172,46 @@ document.querySelector("#search").oninput = (event) => {
   renderItems(catalog.filter((item) => item.name.toLocaleLowerCase("vi").includes(query)));
 };
 
-renderer3d.domElement.addEventListener("pointerdown", (event) => {
-  const rect = renderer3d.domElement.getBoundingClientRect();
-  const pointer = new T.Vector2(
-    ((event.clientX - rect.left) / rect.width) * 2 - 1,
-    -((event.clientY - rect.top) / rect.height) * 2 + 1
-  );
-  const raycaster = new T.Raycaster();
-  raycaster.setFromCamera(pointer, camera);
-  const hit = raycaster.intersectObjects(objects, true)[0];
-  if (selected?.userData.outline) {
-    selected.remove(selected.userData.outline);
-    delete selected.userData.outline;
-  }
-  selected = hit?.object ?? null;
-  if (selected?.geometry) {
-    const outline = new T.LineSegments(
-      new T.EdgesGeometry(selected.geometry),
-      new T.LineBasicMaterial({ color: "#35e8ff" })
-    );
-    selected.add(outline);
-    selected.userData.outline = outline;
-  }
-  document.querySelector("#selected").textContent = selected?.name || "Chưa chọn vật thể";
+function setDirty(){drawingDirty=true;void window.zone3d.setDrawingDirty(true);}
+function makeBox(name, x,y,z,w,h,d,color="#78cde2"){
+ const mesh=new T.Mesh(new T.BoxGeometry(Math.max(.1,w),Math.max(.1,h),Math.max(.1,d)),new T.MeshStandardMaterial({color,roughness:.7}));
+ mesh.name=name;mesh.position.set(x,y+h/2,z);mesh.castShadow=true;mesh.receiveShadow=true;drawingRoot.add(mesh);objects.push(mesh);setDirty();return mesh;
+}
+function worldPoint(event){
+ const r=renderer3d.domElement.getBoundingClientRect();const p=new T.Vector2((event.clientX-r.left)/r.width*2-1,-(event.clientY-r.top)/r.height*2+1);
+ const ray=new T.Raycaster();ray.setFromCamera(p,camera);const out=new T.Vector3();return ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),out);
+}
+let firstPoint=null;let tool="select";const undoStack=[],redoStack=[];
+function activateTool(next){
+ if(next==="undo"){const o=undoStack.pop();if(o){drawingRoot.remove(o);objects.splice(objects.indexOf(o),1);redoStack.push(o);setDirty();}return;}
+ if(next==="redo"){const o=redoStack.pop();if(o){drawingRoot.add(o);objects.push(o);undoStack.push(o);setDirty();}return;}
+ if(next==="delete"){if(selected){drawingRoot.remove(selected);objects.splice(objects.indexOf(selected),1);selected=null;setDirty();}return;}
+ if(next==="save"||next==="export"){saveDrawing().catch(e=>toast(String(e)));return;}
+ if(next==="catalog"){document.querySelector("#search").focus();toast("Chọn vật dụng trong Kho Kiến Trúc để chèn vào cảnh.");return;}
+ if(next==="open"){document.querySelector("#open-file").click();return;}
+ if(next==="zoom"){camera.position.multiplyScalar(.8);controls.update();return;}
+ if(next==="move"&&selected){selected.position.x+=1;setDirty();return;}
+ if(next==="rotate"&&selected){selected.rotation.y+=Math.PI/4;setDirty();return;}
+ tool=next;firstPoint=null;document.querySelectorAll(".tool").forEach(b=>b.classList.toggle("active",b.dataset.tool===next));
+ const messages={wall:"Nhấp hai điểm để vẽ tường.",floor:"Nhấp hai góc để tạo sàn.",beam:"Nhấp hai điểm để tạo dầm.",room:"Nhấp hai góc để tạo phòng.",measure:"Nhấp hai điểm để đo.",column:"Nhấp vị trí đặt cột.",door:"Nhấp vị trí đặt cửa.",window:"Nhấp vị trí đặt cửa sổ.",stairs:"Nhấp vị trí đặt cầu thang.",elevator:"Nhấp vị trí đặt thang máy.",roof:"Nhấp vị trí đặt mái."};if(messages[next])toast(messages[next]);
+}
+document.querySelectorAll(".tool").forEach(b=>b.addEventListener("click",()=>activateTool(b.dataset.tool)));
+renderer3d.domElement.addEventListener("pointerdown",event=>{
+ const p=worldPoint(event);
+ if(["wall","floor","beam","room","measure"].includes(tool)){
+  if(!p)return;if(!firstPoint){firstPoint=p;toast("Đã lấy điểm đầu, nhấp điểm thứ hai.");return;}
+  const a=firstPoint,b=p;firstPoint=null;const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),cx=(a.x+b.x)/2,cz=(a.z+b.z)/2;
+  if(tool==="wall"||tool==="beam"){const m=makeBox(tool==="wall"?"Tường":"Dầm",cx,tool==="wall"?0:2.8,cz,len,tool==="wall"?2.8:.3,tool==="wall"?.18:.3);m.rotation.y=-Math.atan2(dz,dx);}
+  if(tool==="floor"||tool==="room")makeBox(tool==="room"?"Phòng":"Sàn",cx,.02,cz,Math.max(.2,Math.abs(dx)),.08,Math.max(.2,Math.abs(dz)),tool==="room"?"#8b7de8":"#8aa7b8");
+  if(tool==="measure"){const line=new T.Line(new T.BufferGeometry().setFromPoints([a,b]),new T.LineBasicMaterial({color:"#ff5bd6"}));line.name="Đường đo";drawingRoot.add(line);objects.push(line);setDirty();toast("Khoảng cách: "+len.toFixed(2)+" m");}return;
+ }
+ if(p&&["column","door","window","stairs","elevator","roof"].includes(tool)){
+  const defs={column:["Cột",.4,3,.4],door:["Cửa đi",1,2.1,.16],window:["Cửa sổ",1.4,1.2,.14],stairs:["Cầu thang",2,1.2,3],elevator:["Thang máy",1.8,2.8,1.8],roof:["Mái",5,.25,4]};const [name,w,h,d]=defs[tool];makeBox(name,p.x,tool==="window"?1:0,p.z,w,h,d);return;
+ }
+ const r=renderer3d.domElement.getBoundingClientRect();const v=new T.Vector2((event.clientX-r.left)/r.width*2-1,-(event.clientY-r.top)/r.height*2+1);const ray=new T.Raycaster();ray.setFromCamera(v,camera);const hit=ray.intersectObjects(objects,true)[0];selected=hit?.object||null;document.querySelector("#selected").textContent=selected?.name||"Chưa chọn vật thể";
 });
-
+document.querySelector("#open-file").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;try{const buf=await f.arrayBuffer();let obj;if(f.name.toLowerCase().endsWith(".obj"))obj=new OBJLoader().parse(new TextDecoder().decode(buf));else obj=(await new GLTFLoader().parseAsync(buf,"")).scene;obj.name=f.name;drawingRoot.add(obj);objects.push(obj);setDirty();toast("Đã mở "+f.name);}catch(err){toast("Không mở được tệp: "+err);}finally{e.target.value="";}});
+document.querySelectorAll(".menu button").forEach(b=>b.addEventListener("click",()=>toast(({Tệp:"Dùng Lưu, Mở hoặc Xuất file trên thanh công cụ.", "Chỉnh sửa":"Dùng Hoàn tác, Làm lại hoặc Xóa trên thanh công cụ.","Hiển thị":"Dùng chuột để xoay, pan và thu phóng khung nhìn.","Cửa sổ":"Kho Kiến Trúc và Thuộc tính đang hiển thị.","Trợ giúp":"Chọn công cụ để xem hướng dẫn thao tác."})[b.dataset.menu])));
 function showUpdate(info) {
   update = info;
   document.querySelector("#old").textContent = info.currentVersion;
