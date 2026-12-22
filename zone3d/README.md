@@ -21,7 +21,7 @@ Zone3D là ứng dụng thiết kế kiến trúc, xây dựng và nội thất 
 Nhánh này có nền tảng mô hình BIM, kiểm tra dữ liệu, máy chủ MCP khởi tạo qua dòng lệnh và bộ đọc chỉ mục kho vật dụng. Phần giao diện hoàn chỉnh, bộ dựng hình công trình và bộ chuyển đổi tài sản gốc cần tiếp tục tích hợp, kiểm thử trước khi phát hành.
 
 ## Ngôn ngữ và giao diện
-Nội dung hiển thị cho người dùng dùng tiếng Việt có dấu. Phông chữ mặc định là Be Vietnam Pro, dự phòng Inter và sans-serif. Giao diện theo phong cách kính mờ, nền tối, điểm nhấn xanh neon và hồng.
+Nội dung hiển thị cho người dùng dùng tiếng Việt có dấu. Phông chữ mặc định cho toàn bộ giao diện và tài liệu hiển thị là Times New Roman, dự phòng Times và serif. Giao diện theo phong cách kính mờ, nền tối, điểm nhấn xanh neon và hồng.
 
 ## Cấu hình hai kho
 - `ZONE3D_CATALOG_DIR`: thư mục tệp gốc, ví dụ `D:\Kho KienTruc Zone 3D`.
