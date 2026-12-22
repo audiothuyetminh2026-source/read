@@ -163,12 +163,13 @@ function renderItems(items) {
     list.append(button);
   }
 }
-catalog = await window.zone3d.listCatalog();
-renderItems(catalog);
 window.zone3d.onCatalogReady((items) => {
   catalog = items;
   renderItems(items);
 });
+catalog = await window.zone3d.listCatalog();
+renderItems(catalog);
+if (catalog.length === 0) list.textContent = "Chưa tìm thấy vật dụng. Kiểm tra thư mục Kho Kiến Trúc hoặc cấu hình đường dẫn kho.";
 document.querySelector("#search").oninput = (event) => {
   const query = event.target.value.toLocaleLowerCase("vi");
   renderItems(catalog.filter((item) => item.name.toLocaleLowerCase("vi").includes(query)));
