@@ -12,7 +12,7 @@ jobs:
     runs-on: windows-latest
     env:
       ZONE3D_COMMIT: ${{ github.sha }}
-      ZONE3D_RELEASE_BRANCH: main
+      ZONE3D_RELEASE_BRANCH: feature/zone3d-architecture
     defaults:
       run:
         working-directory: zone3d
