@@ -77,8 +77,10 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === 'POST' && p === '/api/groups') {
     const b = await readBody(req);
-    if (!b.name || !b.name.trim()) return send(res, 400, { error: 'Thiếu tên nhóm' });
-    const g = { id: uid(), name: b.name.trim(), desc: (b.desc || '').trim() || 'Hội nhóm mới trên Zing Me.', members: [db.me], color: '#1b7fd4', icon: b.icon || '👥' };
+    const name = typeof b.name === 'string' ? b.name.trim().slice(0, 80) : '';
+    if (!name) return send(res, 400, { error: 'Thiếu tên nhóm' });
+    const desc = typeof b.desc === 'string' ? b.desc.trim().slice(0, 500) : '';
+    const g = { id: uid(), name, desc: desc || 'Hội nhóm mới trên Zing Me.', members: [db.me], color: '#1b7fd4', icon: typeof b.icon === 'string' ? b.icon.slice(0, 8) : '👥' };
     db.groups.unshift(g); save(db); return send(res, 200, g);
   }
   if (req.method === 'POST' && p === '/api/groups/join') {
@@ -111,28 +113,36 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === 'POST' && p === '/api/friends/add') {
     const b = await readBody(req);
-    const me = db.users.find(u => u.id === db.me);
+    const current = db.users.find(u => u.id === db.me);
     const other = db.users.find(u => u.id === b.userId);
-    if (!other) return send(res, 404, { error: 'Không thấy người này' });
-    if (!me.friends.includes(other.id)) me.friends.push(other.id);
-    if (!other.friends.includes(me.id)) other.friends.push(me.id);
-    save(db); return send(res, 200, { ok: true });
+    if (!current || !other) return send(res, 404, { error: 'Không thấy người dùng' });
+    if (other.id === current.id) return send(res, 400, { error: 'Không thể tự kết bạn với chính mình' });
+    if (!Array.isArray(current.friends)) current.friends = [];
+    if (!Array.isArray(other.friends)) other.friends = [];
+    if (!current.friends.includes(other.id)) current.friends.push(other.id);
+    if (!other.friends.includes(current.id)) other.friends.push(current.id);
+    save(db); return send(res, 200, { ok: true, friends: current.friends });
   }
   if (req.method === 'POST' && p === '/api/friends/remove') {
     const b = await readBody(req);
-    const me = db.users.find(u => u.id === db.me);
+    const current = db.users.find(u => u.id === db.me);
     const other = db.users.find(u => u.id === b.userId);
-    me.friends = me.friends.filter(f => f !== b.userId);
-    if (other) other.friends = other.friends.filter(f => f !== db.me);
-    save(db); return send(res, 200, { ok: true });
+    if (!current || !other) return send(res, 404, { error: 'Không thấy người dùng' });
+    current.friends = (current.friends || []).filter(id => id !== other.id);
+    other.friends = (other.friends || []).filter(id => id !== current.id);
+    save(db); return send(res, 200, { ok: true, friends: current.friends });
   }
   // Tưới bông: tặng hoa lên tường trang cá nhân
   if (req.method === 'POST' && p === '/api/wall/flower') {
     const b = await readBody(req);
     const to = db.users.find(u => u.id === b.to);
     if (!to) return send(res, 404, { error: 'Không thấy trang cá nhân' });
-    to.flowers++;
-    const item = { id: uid(), to: b.to, from: db.me, type: 'flower', flower: b.flower || '🌸', text: (b.text || '').trim() || 'Tưới bông cho bạn nè, chúc bạn luôn tươi như hoa!', time: now() };
+    const allowedFlowers = ['🌸','🌻','🌼','🌹','🌷','🌺','💐','🌿'];
+    const flower = allowedFlowers.includes(b.flower) ? b.flower : '🌸';
+    const message = typeof b.text === 'string' ? b.text.trim().slice(0, 500) : '';
+    if (!Array.isArray(db.wall)) db.wall = [];
+    to.flowers = (Number(to.flowers) || 0) + 1;
+    const item = { id: uid(), to: b.to, from: db.me, type: 'flower', flower, text: message || 'Tưới bông cho bạn nè, chúc bạn luôn tươi như hoa!', time: now() };
     db.wall.unshift(item); save(db); return send(res, 200, item);
   }
   if (req.method === 'POST' && p === '/api/profile/mood') {
