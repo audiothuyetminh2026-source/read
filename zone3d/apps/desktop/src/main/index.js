@@ -7,7 +7,7 @@ import { loadCatalog } from "@zone3d/bim-core";
 import { checkForUpdate, downloadVerifiedUpdate } from "@zone3d/updater";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-let win: BrowserWindow | undefined;
+let win;
 let dirty = false;
 let latestVerifiedUpdate = null;
 const items = new Map();
@@ -75,7 +75,7 @@ ipcMain.handle("drawing:save", async (_event, bytes) => {
   if (!(bytes instanceof Uint8Array) || bytes.byteLength === 0) {
     throw new Error("Dữ liệu bản vẽ GLB không hợp lệ.");
   }
-  const result = await dialog.showSaveDialog(win!, {
+  const result = await dialog.showSaveDialog(win, {
     title: "Lưu bản vẽ Zone3D",
     defaultPath: "Ban-ve-Zone3D.glb",
     filters: [{ name: "Mô hình 3D GLB", extensions: ["glb"] }]
@@ -99,7 +99,7 @@ ipcMain.handle("update:install", async () => {
   // Never trust a renderer-supplied URL/checksum; install only the last result fetched by main.
   const info = latestVerifiedUpdate;
   if (dirty) {
-    await dialog.showMessageBox(win!, {
+    await dialog.showMessageBox(win, {
       type: "warning",
       title: "Bản vẽ chưa lưu",
       message: "Cập nhật bị chặn để bảo vệ dữ liệu. Hãy lưu bản vẽ trước.",
@@ -117,7 +117,7 @@ ipcMain.handle("update:install", async () => {
   const safeName = info.asset.name.replace(/[^a-zA-Z0-9._-]/g, "_");
   const installerPath = join(tmpdir(), safeName);
   const verifiedPath = await downloadVerifiedUpdate(info, installerPath);
-  const choice = await dialog.showMessageBox(win!, {
+  const choice = await dialog.showMessageBox(win, {
     type: "info",
     title: "Bản cập nhật đã xác minh",
     message: "Mã SHA-256 hợp lệ. Bạn có muốn mở bộ cài Windows không?",
