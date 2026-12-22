@@ -85,7 +85,7 @@ ipcMain.handle("catalog:asset", async (_event, id) => {
       .map((entry) => entry.uri)
       .filter((uri) => typeof uri === "string" && uri.length > 0 && !uri.startsWith("data:"));
     for (const uri of [...new Set(uris)]) {
-      if (/^[a-z][a-z0-9+.-]*:/i.test(uri) || uri.startsWith("/") || uri.includes("\\\\")) {
+      if (/^[a-z][a-z0-9+.-]*:/i.test(uri) || uri.startsWith("/") || uri.includes("\\")) {
         throw new Error("GLTF chứa đường dẫn tài nguyên ngoài kho hoặc không an toàn: " + uri);
       }
       const target = resolve(base, decodeURIComponent(uri));
