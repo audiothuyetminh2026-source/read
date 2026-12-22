@@ -13,22 +13,22 @@ let latestVerifiedUpdate = null;
 function installVietnameseMenu() {
   const template = [
     { label: "Tệp", submenu: [
-      { label: "Mở mô hình 3D...", accelerator: "Ctrl+O", click: () => win?.webContents.send("ui:open") },
-      { label: "Lưu bản vẽ...", accelerator: "Ctrl+S", click: () => win?.webContents.send("ui:save") },
-      { label: "Xuất GLB...", click: () => win?.webContents.send("ui:export") },
+      { label: "Mở mô hình 3D...", accelerator: "Ctrl+O", click: () => win?.webContents.send("ui:action", "open") },
+      { label: "Lưu bản vẽ...", accelerator: "Ctrl+S", click: () => win?.webContents.send("ui:action", "save") },
+      { label: "Xuất GLB...", click: () => win?.webContents.send("ui:action", "export") },
       { type: "separator" }, { role: "quit", label: "Thoát" }
     ]},
     { label: "Chỉnh sửa", submenu: [
-      { label: "Hoàn tác", accelerator: "Ctrl+Z", click: () => win?.webContents.send("ui:undo") },
-      { label: "Làm lại", accelerator: "Ctrl+Y", click: () => win?.webContents.send("ui:redo") },
-      { label: "Xóa đối tượng", label: "Xóa đối tượng", click: () => win?.webContents.send("ui:delete") }
+      { label: "Hoàn tác", accelerator: "Ctrl+Z", click: () => win?.webContents.send("ui:action", "undo") },
+      { label: "Làm lại", accelerator: "Ctrl+Y", click: () => win?.webContents.send("ui:action", "redo") },
+      { label: "Xóa đối tượng", click: () => win?.webContents.send("ui:action", "delete") }
     ]},
     { label: "Hiển thị", submenu: [
-      { label: "Thu phóng", click: () => win?.webContents.send("ui:zoom") },
+      { label: "Thu phóng", click: () => win?.webContents.send("ui:action", "zoom") },
       { role: "reload", label: "Tải lại giao diện" }
     ]},
     { label: "Cửa sổ", submenu: [{ role: "minimize", label: "Thu nhỏ" }, { role: "togglefullscreen", label: "Toàn màn hình" }]},
-    { label: "Trợ giúp", submenu: [{ label: "Hướng dẫn thao tác", click: () => win?.webContents.send("ui:help") }, { label: "Giới thiệu Zone3D", click: () => dialog.showMessageBox(win, { message: "Zone3D Architecture", detail: "Ứng dụng thiết kế kiến trúc 3D.", buttons: ["Đóng"] }) }]}
+    { label: "Trợ giúp", submenu: [{ label: "Hướng dẫn thao tác", click: () => win?.webContents.send("ui:action", "help") }, { label: "Giới thiệu Zone3D", click: () => dialog.showMessageBox(win, { message: "Zone3D Architecture", detail: "Ứng dụng thiết kế kiến trúc 3D.", buttons: ["Đóng"] }) }]}
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
@@ -54,13 +54,6 @@ function createWindow() {
 }
 
 app.whenReady().then(async () => {
-  const catalogRoot = process.env.ZONE3D_CATALOG_DIR ??
-    (app.isPackaged ? join(app.getPath("documents"), "Zone3D", "KhoKienTruc") : join(app.getAppPath(), "../../catalog"));
-  const catalogIndexRoot = process.env.ZONE3D_CATALOG_INDEX_DIR ??
-    (app.isPackaged ? join(process.resourcesPath, "catalog") : join(app.getAppPath(), "../../catalog"));
-  process.env.ZONE3D_CATALOG_DIR = catalogRoot;
-  process.env.ZONE3D_CATALOG_INDEX_DIR = catalogIndexRoot;
-  process.env.ZONE3D_TEXTURE_DIR ??= catalogRoot;
   createWindow();
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
