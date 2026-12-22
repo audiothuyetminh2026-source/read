@@ -10,3 +10,7 @@ body{overflow:hidden}.glass{background:rgba(18,27,48,.72);border:1px solid #b4cd
 @media(max-width:1150px){.menu{gap:0;margin-left:4px}.menu button{padding:7px 5px;font-size:12px}.tool{min-width:48px}.toolbar{top:86px}}
 
 .help{line-height:1.5}.help h2{color:#35e8ff}.help p{padding:8px 10px;margin:8px 0;background:#ffffff09;border-left:2px solid #ff5bd6;border-radius:6px}.help b{color:#35e8ff}
+/* Icon tùy chỉnh 22 công cụ do anh Thanh cung cấp */
+.tool-icon{display:block;width:30px;height:30px;object-fit:contain;flex:0 0 30px;pointer-events:none;filter:drop-shadow(0 0 5px #35e8ff55)}
+.tool:hover .tool-icon{filter:drop-shadow(0 0 7px #35e8ff99) drop-shadow(0 0 8px #ff5bd655)}
+.tool.active .tool-icon{filter:drop-shadow(0 0 8px #35e8ffbb) drop-shadow(0 0 10px #ff5bd677)}
