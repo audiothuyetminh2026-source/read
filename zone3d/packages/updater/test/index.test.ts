@@ -8,6 +8,14 @@ describe("Zone3D updater", () => {
     expect(result?.latestVersion).toBe("v1.2.0");
     expect(result?.releaseNotes).toBe("Sửa lỗi");
   });
+  it("finds a Windows installer and its matching SHA-256 checksum", async () => {
+    const digest = "a".repeat(64);
+    const release = {tag_name:"v1.2.0",html_url:"https://github.com/audiothuyetminh2026-source/read/releases/tag/v1.2.0",body:"Windows update",assets:[{name:"Zone3D-Setup.exe",browser_download_url:"https://example.test/setup.exe",size:123},{name:"SHA256SUMS.txt",browser_download_url:"https://example.test/SHA256SUMS.txt",size:90}]};
+    const fetcher = vi.fn().mockImplementation(async (url:string) => url.endsWith("/releases/latest") ? {ok:true,json:async()=>release} : {ok:true,text:async()=>`${digest} *Zone3D-Setup.exe\n`});
+    const result = await checkForUpdate({owner:"audiothuyetminh2026-source",repo:"read",branch:"release",currentVersion:"1.1.0",fetcher:fetcher as unknown as typeof fetch});
+    expect(result?.asset?.name).toBe("Zone3D-Setup.exe");
+    expect(result?.sha256).toBe(digest);
+  });
   it("silently returns null on network failure", async () => {
     const result = await checkForUpdate({owner:"audiothuyetminh2026-source",repo:"read",branch:"release",currentVersion:"1.0.0",fetcher:vi.fn().mockRejectedValue(new Error("offline")) as unknown as typeof fetch});
     expect(result).toBeNull();
