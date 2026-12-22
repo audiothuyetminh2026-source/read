@@ -62,7 +62,7 @@ function send(res, code, body, type = 'application/json; charset=utf-8') {
 function readBody(req) {
   return new Promise(resolve => {
     let s = '';
-    req.on('data', c => { s += c; if (s.length > 1e6) req.destroy(); });
+    req.on('data', c => { s += c; if (s.length > 3200000) req.destroy(); });
     req.on('end', () => { try { resolve(JSON.parse(s || '{}')); } catch { resolve({}); } });
   });
 }
