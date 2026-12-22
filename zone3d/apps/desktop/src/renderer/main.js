@@ -12,9 +12,9 @@ app.innerHTML = `
   <nav class="glass toolbar" id="toolbar">
   <section><b>Điều hướng</b><button class="tool active" data-tool="select" title="Chọn đối tượng">↖<small>Chọn</small></button><button class="tool" data-tool="move" title="Di chuyển đối tượng">✥<small>Di chuyển</small></button><button class="tool" data-tool="rotate" title="Xoay đối tượng">⟳<small>Xoay</small></button><button class="tool" data-tool="zoom" title="Thu phóng khung nhìn">⌕<small>Thu phóng</small></button></section>
   <section><b>Kết cấu</b><button class="tool" data-tool="wall" title="Vẽ tường bằng hai điểm">▰<small>Vẽ tường</small></button><button class="tool" data-tool="floor" title="Vẽ sàn bằng hai góc">▱<small>Vẽ sàn</small></button><button class="tool" data-tool="column" title="Đặt cột">▮<small>Cột</small></button><button class="tool" data-tool="beam" title="Vẽ dầm bằng hai điểm">━<small>Dầm</small></button><button class="tool" data-tool="door" title="Đặt cửa đi">▣<small>Cửa đi</small></button><button class="tool" data-tool="window" title="Đặt cửa sổ">▤<small>Cửa sổ</small></button><button class="tool" data-tool="stairs" title="Đặt cầu thang">▥<small>Cầu thang</small></button><button class="tool" data-tool="elevator" title="Đặt thang máy">▦<small>Thang máy</small></button><button class="tool" data-tool="roof" title="Đặt mái">⌂<small>Mái</small></button><button class="tool" data-tool="room" title="Vẽ phòng bằng hai góc">□<small>Phòng</small></button></section>
-  <section><b>Thao tác</b><button class="tool" data-tool="measure" title="Đo khoảng cách giữa hai điểm">↔<small>Đo kích thước</small></button><button class="tool" data-tool="catalog" title="Chèn vật dụng từ Kho Kiến Trúc">▧<small>Chèn vật dụng</small></button><button class="tool" data-tool="delete" title="Xóa đối tượng">⌫<small>Xóa</small></button><button class="tool" data-tool="undo" title="Hoàn tác">↶<small>Hoàn tác</small></button><button class="tool" data-tool="redo" title="Làm lại">↷<small>Làm lại</small></button><button class="tool" data-tool="save" title="Lưu bản vẽ">💾<small>Lưu</small></button><button class="tool" data-tool="open" title="Mở GLB/OBJ/FBX">📂<small>Mở</small></button><button class="tool" data-tool="export" title="Xuất GLB">⇩<small>Xuất file</small></button></section></nav>
-  <input id="open-file" type="file" accept=".glb,.obj,.fbx" hidden><div id="menu-toast" class="glass menu-toast hidden"></div>
-  <aside class="glass side"><h2>Kho Kiến Trúc</h2><input id="search" placeholder="Tìm vật dụng"><div id="items">Đang tải...</div><p>GLB / GLTF / OBJ / FBX hiển thị mesh thực. RFA / RVT cần bộ chuyển đổi Revit được cấp phép.</p></aside>
+  <section><b>Thao tác</b><button class="tool" data-tool="measure" title="Đo khoảng cách giữa hai điểm">↔<small>Đo kích thước</small></button><button class="tool" data-tool="import" title="Chèn file 3D từ máy tính">▧<small>Chèn file 3D</small></button><button class="tool" data-tool="delete" title="Xóa đối tượng">⌫<small>Xóa</small></button><button class="tool" data-tool="undo" title="Hoàn tác">↶<small>Hoàn tác</small></button><button class="tool" data-tool="redo" title="Làm lại">↷<small>Làm lại</small></button><button class="tool" data-tool="save" title="Lưu bản vẽ">💾<small>Lưu</small></button><button class="tool" data-tool="open" title="Mở GLB/OBJ/FBX">📂<small>Mở</small></button><button class="tool" data-tool="export" title="Xuất GLB">⇩<small>Xuất file</small></button></section></nav>
+  <input id="open-file" type="file" accept=".glb,.gltf,.obj,.fbx" hidden><div id="menu-toast" class="glass menu-toast hidden"></div>
+  <aside class="glass side help"><h2>Hướng dẫn vẽ</h2><p>1. Chọn công cụ trên thanh công cụ.</p><p>2. Bấm điểm đầu, sau đó bấm điểm cuối trong khung 3D.</p><p><b>Esc</b>: hủy thao tác đang vẽ.</p><p><b>Enter</b>: kết thúc thao tác.</p><p>Cột, cửa, cầu thang, thang máy và mái: bấm một điểm để tạo hình.</p></aside>
   <main id="view"><span class="glass tag">MÔ HÌNH 3D · ZONE3D</span></main>
   <aside class="glass right"><h2>Thuộc tính</h2><p id="selected">Chưa chọn vật thể</p><label><input id="automatic" type="checkbox"> Tự động kiểm tra cập nhật</label><p>Kiểm tra khi mở ứng dụng và mỗi 6 giờ.</p></aside>
   <div id="modal" class="modal hidden"><section class="glass dialog"><small>ZONE3D UPDATE CENTER</small><h1>Đã có phiên bản Zone3D mới</h1><p>Hiện tại: <b id="old"></b>　Mới: <b id="new"></b></p><pre id="notes"></pre><p id="status"></p><footer><button id="later">Để sau</button><button id="details">Xem chi tiết</button><button id="install">Cập nhật ngay</button></footer></section></div>
@@ -81,56 +81,6 @@ function toast(message) {
   setTimeout(() => element.classList.add("hidden"), 3500);
 }
 
-async function add(item) {
-  const asset = await window.zone3d.loadAsset(item.id);
-  const bytes = asset.bytes;
-  const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-  let object;
-  if (asset.format === "glb" || asset.format === "gltf") {
-    const manager = new T.LoadingManager();
-    const objectUrls = [];
-    const resourceUrls = new Map();
-    for (const resource of asset.resources ?? []) {
-      const url = URL.createObjectURL(new Blob([resource.bytes], { type: resource.extension === ".png" ? "image/png" : resource.extension === ".jpg" || resource.extension === ".jpeg" ? "image/jpeg" : resource.extension === ".webp" ? "image/webp" : resource.extension === ".bin" ? "application/octet-stream" : "application/octet-stream" }));
-      objectUrls.push(url);
-      resourceUrls.set(resource.uri, url);
-    }
-    manager.setURLModifier((url) => resourceUrls.get(decodeURIComponent(url)) ?? resourceUrls.get(url) ?? url);
-    try { object = (await new GLTFLoader(manager).parseAsync(buffer, "")).scene; }
-    finally { objectUrls.forEach((url) => URL.revokeObjectURL(url)); }
-  } else if (asset.format === "obj") {
-    object = new OBJLoader().parse(new TextDecoder().decode(bytes));
-  } else if (asset.format === "fbx") {
-    object = new FBXLoader().parse(buffer, "");
-  } else {
-    throw new Error("Định dạng chưa hỗ trợ để dựng mesh.");
-  }
-  object.name = asset.name;
-  object.userData.catalogId = item.id;
-  const bounds = new T.Box3().setFromObject(object);
-  const size = bounds.getSize(new T.Vector3());
-  const center = bounds.getCenter(new T.Vector3());
-  const scale = 4 / (Math.max(size.x, size.y, size.z) || 1);
-  object.scale.setScalar(scale);
-  object.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
-  object.traverse((node) => {
-    if (node.isMesh) {
-      node.castShadow = true;
-      node.receiveShadow = true;
-    }
-  });
-  addSceneObject(object);
-  const start = performance.now();
-  function reveal() {
-    const progress = Math.min(1, (performance.now() - start) / 420);
-    object.scale.setScalar(scale * progress);
-    if (progress < 1) requestAnimationFrame(reveal);
-    else object.scale.setScalar(scale);
-  }
-  reveal();
-  drawingDirty = true;
-  await window.zone3d.setDrawingDirty(true);
-}
 
 async function saveDrawing() {
   if (selected?.userData.outline) {
@@ -159,30 +109,6 @@ async function saveDrawing() {
   }
 }
 
-const list = document.querySelector("#items");
-function renderItems(items) {
-  list.innerHTML = "";
-  for (const item of items) {
-    const button = document.createElement("button");
-    button.className = "item";
-    button.textContent = item.name + " · " + item.format.toUpperCase() + (item.availableMesh ? "" : " · Chưa có mesh");
-    button.title = item.category + " | " + item.relativePath + (item.availableMesh ? "" : " | Cần bổ sung GLB/GLTF/OBJ/FBX");
-    button.disabled = !item.availableMesh;
-    button.onclick = () => add(item).catch((error) => toast(String(error)));
-    list.append(button);
-  }
-}
-window.zone3d.onCatalogReady((items) => {
-  catalog = items;
-  renderItems(items);
-});
-catalog = await window.zone3d.listCatalog();
-renderItems(catalog);
-if (catalog.length === 0) list.textContent = "Chưa tìm thấy vật dụng. Kiểm tra thư mục Kho Kiến Trúc hoặc cấu hình đường dẫn kho.";
-document.querySelector("#search").oninput = (event) => {
-  const query = event.target.value.toLocaleLowerCase("vi");
-  renderItems(catalog.filter((item) => item.name.toLocaleLowerCase("vi").includes(query)));
-};
 
 function setDirty(){drawingDirty=true;void window.zone3d.setDrawingDirty(true);}
 function addSceneObject(object){
@@ -204,12 +130,10 @@ function activateTool(next){
  if(next==="redo"){const action=redoStack.pop();if(action){action.redo();undoStack.push(action);setDirty();}return;}
  if(next==="delete"){if(selected){const object=selected;const parent=object.parent;const index=objects.indexOf(object);const action={undo(){if(parent)parent.add(object);if(index>=0&&!objects.includes(object))objects.splice(Math.min(index,objects.length),0,object);},redo(){object.parent?.remove(object);const i=objects.indexOf(object);if(i>=0)objects.splice(i,1);}};action.redo();undoStack.push(action);redoStack.length=0;selected=null;document.querySelector("#selected").textContent="Chưa chọn vật thể";setDirty();}return;}
  if(next==="save"||next==="export"){saveDrawing().catch(e=>toast(String(e)));return;}
- if(["column","door","window","stairs","elevator","roof"].includes(next)){const terms={column:"cột",door:"cửa",window:"cửa sổ",stairs:"cầu thang",elevator:"thang máy",roof:"mái"};const input=document.querySelector("#search");input.value=terms[next];input.dispatchEvent(new Event("input"));toast("Chọn mô hình có mesh thật trong Kho Kiến Trúc; không tạo khối thay thế.");return;}
- if(next==="catalog"){document.querySelector("#search").focus();toast("Chọn vật dụng trong Kho Kiến Trúc để chèn vào cảnh.");return;}
- if(next==="open"){document.querySelector("#open-file").click();return;}
+ if(next==="import"){document.querySelector("#open-file").click();return;}
+ if(next==="open"||next==="import"){document.querySelector("#open-file").click();return;}
  if(next==="zoom"){camera.position.multiplyScalar(.8);controls.update();return;}
- if(next==="move"&&selected){const target=selected;const before=target.position.clone();target.position.x+=1;const after=target.position.clone();undoStack.push({undo:()=>target.position.copy(before),redo:()=>target.position.copy(after)});redoStack.length=0;setDirty();return;}
- if(next==="rotate"&&selected){const target=selected;const before=target.rotation.clone();target.rotation.y+=Math.PI/4;const after=target.rotation.clone();undoStack.push({undo:()=>target.rotation.copy(before),redo:()=>target.rotation.copy(after)});redoStack.length=0;setDirty();return;}
+ 
  tool=next;firstPoint=null;document.querySelectorAll(".tool").forEach(b=>b.classList.toggle("active",b.dataset.tool===next));
  const messages={wall:"Nhấp hai điểm để vẽ tường.",floor:"Nhấp hai góc để tạo sàn.",beam:"Nhấp hai điểm để tạo dầm.",room:"Nhấp hai góc để tạo phòng.",measure:"Nhấp hai điểm để đo.",column:"Nhấp vị trí đặt cột.",door:"Nhấp vị trí đặt cửa.",window:"Nhấp vị trí đặt cửa sổ.",stairs:"Nhấp vị trí đặt cầu thang.",elevator:"Nhấp vị trí đặt thang máy.",roof:"Nhấp vị trí đặt mái."};if(messages[next])toast(messages[next]);
 }
@@ -223,10 +147,20 @@ renderer3d.domElement.addEventListener("pointerdown",event=>{
   if(tool==="floor"||tool==="room")makeBox(tool==="room"?"Phòng":"Sàn",cx,.02,cz,Math.max(.2,Math.abs(dx)),.08,Math.max(.2,Math.abs(dz)),tool==="room"?"#8b7de8":"#8aa7b8");
   if(tool==="measure"){const line=new T.Line(new T.BufferGeometry().setFromPoints([a,b]),new T.LineBasicMaterial({color:"#ff5bd6"}));line.name="Đường đo";addSceneObject(line);toast("Khoảng cách: "+len.toFixed(2)+" m");}return;
  }
+ if(["column","door","window","stairs","elevator","roof"].includes(tool)){if(!p)return;const x=p.x,z=p.z;let obj;
+  if(tool==="column")obj=makeBox("Cột",x,0,z,.35,3,.35,"#d7a7ff");
+  if(tool==="door")obj=makeBox("Cửa đi",x,0,z,.95,2.1,.12,"#b9855b");
+  if(tool==="window")obj=makeBox("Cửa sổ",x,1,z,.12,1.1,1.5,"#55c9ee");
+  if(tool==="stairs"){obj=new T.Group();obj.name="Cầu thang";for(let i=0;i<8;i++){const step=new T.Mesh(new T.BoxGeometry(2,.18,.32),new T.MeshStandardMaterial({color:"#9daec4"}));step.position.set(x,.12+i*.2,z-i*.32);obj.add(step);}addSceneObject(obj);}
+  if(tool==="elevator")obj=makeBox("Thang máy",x,0,z,1.8,2.8,1.8,"#8a9bb8");
+  if(tool==="roof"){obj=new T.Group();obj.name="Mái";const m=new T.MeshStandardMaterial({color:"#d66c88"});const left=new T.Mesh(new T.BoxGeometry(2.4,.12,3),m);left.position.set(x-.65,2.8,z);left.rotation.z=-.35;const right=new T.Mesh(new T.BoxGeometry(2.4,.12,3),m);right.position.set(x+.65,2.8,z);right.rotation.z=.35;obj.add(left,right);addSceneObject(obj);}
+  toast("Đã tạo "+({column:"cột",door:"cửa đi",window:"cửa sổ",stairs:"cầu thang",elevator:"thang máy",roof:"mái"}[tool])+" trong cảnh.");return;}
+
  const r=renderer3d.domElement.getBoundingClientRect();const v=new T.Vector2((event.clientX-r.left)/r.width*2-1,-(event.clientY-r.top)/r.height*2+1);const ray=new T.Raycaster();ray.setFromCamera(v,camera);const hit=ray.intersectObjects(objects,true)[0];selected=hit?.object||null;while(selected?.parent&&selected.parent!==drawingRoot)selected=selected.parent;document.querySelector("#selected").textContent=selected?.name||"Chưa chọn vật thể";
 });
-document.querySelector("#open-file").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;try{const buf=await f.arrayBuffer();let obj;const ext=f.name.toLowerCase().split(".").pop();if(ext==="obj")obj=new OBJLoader().parse(new TextDecoder().decode(buf));else if(ext==="fbx")obj=new FBXLoader().parse(buf,"");else if(ext==="glb")obj=(await new GLTFLoader().parseAsync(buf,"")).scene;else throw new Error("GLTF rời có thể cần file phụ; hãy đóng gói thành GLB trước khi mở.");obj.name=f.name;obj.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;}});addSceneObject(obj);toast("Đã mở mesh thật: "+f.name);}catch(err){toast("Không mở được tệp: "+err);}finally{e.target.value="";}});
-document.querySelectorAll(".menu button").forEach(b=>b.addEventListener("click",()=>toast(({Tệp:"Dùng Lưu, Mở hoặc Xuất file trên thanh công cụ.", "Chỉnh sửa":"Dùng Hoàn tác, Làm lại hoặc Xóa trên thanh công cụ.","Hiển thị":"Dùng chuột để xoay, pan và thu phóng khung nhìn.","Cửa sổ":"Kho Kiến Trúc và Thuộc tính đang hiển thị.","Trợ giúp":"Chọn công cụ để xem hướng dẫn thao tác."})[b.dataset.menu])));
+document.querySelector("#open-file").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;try{const buf=await f.arrayBuffer();let obj;const ext=f.name.toLowerCase().split(".").pop();if(ext==="obj")obj=new OBJLoader().parse(new TextDecoder().decode(buf));else if(ext==="fbx")obj=new FBXLoader().parse(buf,"");else if(ext==="glb")obj=(await new GLTFLoader().parseAsync(buf,"")).scene;else if(ext==="gltf")obj=(await new GLTFLoader().parseAsync(buf,"")).scene;else throw new Error("Định dạng file chưa hỗ trợ.");obj.name=f.name;obj.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;}});addSceneObject(obj);toast("Đã chèn mô hình 3D: "+f.name);}catch(err){toast("Không mở được tệp: "+err);}finally{e.target.value="";}});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"){firstPoint=null;toast("Đã hủy thao tác vẽ.");}if(event.key==="Enter"&&firstPoint){firstPoint=null;toast("Đã kết thúc thao tác.");}});
+document.querySelectorAll(".menu button").forEach(b=>b.addEventListener("click",()=>toast(({Tệp:"Dùng Lưu, Mở hoặc Xuất file trên thanh công cụ.", "Chỉnh sửa":"Dùng Hoàn tác, Làm lại hoặc Xóa trên thanh công cụ.","Hiển thị":"Dùng chuột để xoay, pan và thu phóng khung nhìn.","Cửa sổ":"Bảng hướng dẫn và Thuộc tính đang hiển thị.","Trợ giúp":"Chọn công cụ để xem hướng dẫn thao tác."})[b.dataset.menu])));
 function showUpdate(info) {
   update = info;
   document.querySelector("#old").textContent = info.currentVersion;
