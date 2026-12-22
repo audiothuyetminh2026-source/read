@@ -8,3 +8,5 @@ body{overflow:hidden}.glass{background:rgba(18,27,48,.72);border:1px solid #b4cd
 .tool small{font-size:10px;white-space:nowrap}.tool:hover{border-color:#35e8ff;box-shadow:0 0 13px #35e8ff44,0 0 14px #ff5bd622;transform:translateY(-2px)}.tool.active{border-color:#35e8ff;background:linear-gradient(120deg,#35e8ff33,#ff5bd633);box-shadow:0 0 14px #35e8ff44}
 #view{top:205px}.side,.right{top:217px}.menu-toast{position:absolute;z-index:6;top:82px;left:50%;transform:translateX(-50%);padding:12px 18px;color:#eaf7ff}
 @media(max-width:1150px){.menu{gap:0;margin-left:4px}.menu button{padding:7px 5px;font-size:12px}.tool{min-width:48px}.toolbar{top:86px}}
+
+.help{line-height:1.5}.help h2{color:#35e8ff}.help p{padding:8px 10px;margin:8px 0;background:#ffffff09;border-left:2px solid #ff5bd6;border-radius:6px}.help b{color:#35e8ff}
