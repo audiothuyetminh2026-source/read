@@ -19,11 +19,22 @@ node server.js
 
 Mở trình duyệt vào: http://localhost:5173
 
-Dữ liệu lưu trong `data.json` (tự tạo dữ liệu mẫu lần đầu). Muốn làm lại từ đầu thì xóa `data.json` rồi chạy lại.
+Dữ liệu được lưu bền vững trong `data.json`. Nếu tệp chưa tồn tại hoặc không đọc được, máy chủ tự khởi tạo bộ dữ liệu mẫu bằng `seed()` rồi ghi tệp mới. Nếu `data.json` đã tồn tại và hợp lệ, máy chủ nạp dữ liệu hiện có; không tự ghi đè dữ liệu mẫu lên tệp này. **Không xóa `data.json` khi cập nhật phiên bản.**
 
 ## Cấu trúc
 
-- `server.js` — máy chủ Node thuần + API (hội nhóm, bạn bè, tưới bông).
+- `server.js` — máy chủ Node thuần + API (hội nhóm, bạn bè, tưới bông); không dùng thư viện ngoài.
+- Các thao tác chính được lưu vào `data.json`: tạo/tham gia/rời nhóm, đăng bài trong nhóm, kết bạn/hủy kết bạn và tưới bông lên tường cá nhân.
+
+## Checklist kiểm thử thủ công
+
+Sau khi chạy `node server.js`, mở `http://localhost:5173` và kiểm tra:
+
+1. Hội nhóm: mở Hội nhóm, tạo một nhóm mới, vào nhóm, tham gia/rời nhóm; khi là thành viên, đăng một bài và tải lại trang để xác nhận dữ liệu còn.
+2. Bạn bè: tìm một người trong phần Gợi ý kết bạn, kết bạn; kiểm tra người đó xuất hiện trong danh sách bạn bè, sau đó hủy kết bạn và tải lại trang.
+3. Tưới bông: mở trang cá nhân một người khác, chọn hoa, nhập lời chúc, bấm Tưới bông; kiểm tra số hoa tăng và lời chúc xuất hiện trên tường sau khi tải lại.
+
+Checklist trên là hướng dẫn nghiệm thu thủ công, không phải kết quả test tự động.
 - `public/index.html` — giao diện phong cách me.zing.vn xưa (tông xanh dương/trắng, 3 cột).
 - `data.json` — dữ liệu người dùng, nhóm, bài viết, tường nhà.
 
