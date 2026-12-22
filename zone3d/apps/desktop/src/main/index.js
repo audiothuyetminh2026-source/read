@@ -34,8 +34,10 @@ function createWindow() {
 app.whenReady().then(async () => {
   const catalogRoot = process.env.ZONE3D_CATALOG_DIR ??
     (app.isPackaged ? join(app.getPath("documents"), "Zone3D", "KhoKienTruc") : join(app.getAppPath(), "../../catalog"));
-  process.env.ZONE3D_CATALOG_DIR ??= catalogRoot;
-  process.env.ZONE3D_CATALOG_INDEX_DIR ??= catalogRoot;
+  const catalogIndexRoot = process.env.ZONE3D_CATALOG_INDEX_DIR ??
+    (app.isPackaged ? join(process.resourcesPath, "catalog") : join(app.getAppPath(), "../../catalog"));
+  process.env.ZONE3D_CATALOG_DIR = catalogRoot;
+  process.env.ZONE3D_CATALOG_INDEX_DIR = catalogIndexRoot;
   process.env.ZONE3D_TEXTURE_DIR ??= catalogRoot;
   createWindow();
   try {
