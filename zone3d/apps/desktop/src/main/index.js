@@ -4,13 +4,13 @@ import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { readFile, writeFile } from "node:fs/promises";
 import { loadCatalog } from "@zone3d/bim-core";
-import { checkForUpdate, downloadVerifiedUpdate, type UpdateInfo } from "@zone3d/updater";
+import { checkForUpdate, downloadVerifiedUpdate } from "@zone3d/updater";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 let win: BrowserWindow | undefined;
 let dirty = false;
-let latestVerifiedUpdate: UpdateInfo | null = null;
-const items = new Map<string, { path: string; name: string; format: string }>();
+let latestVerifiedUpdate = null;
+const items = new Map();
 
 function createWindow() {
   win = new BrowserWindow({
@@ -62,16 +62,16 @@ function listCatalog() {
 }
 
 ipcMain.handle("catalog:list", listCatalog);
-ipcMain.handle("catalog:asset", async (_event, id: string) => {
+ipcMain.handle("catalog:asset", async (_event, id) => {
   const item = items.get(id);
   if (!item) throw new Error("Tài sản chưa có mesh tương thích; Zone3D không tạo khối hộp giả.");
   return { name: item.name, format: item.format, bytes: new Uint8Array(await readFile(item.path)) };
 });
-ipcMain.handle("drawing:dirty", (_event, value: boolean) => {
+ipcMain.handle("drawing:dirty", (_event, value) => {
   dirty = Boolean(value);
   return dirty;
 });
-ipcMain.handle("drawing:save", async (_event, bytes: Uint8Array) => {
+ipcMain.handle("drawing:save", async (_event, bytes) => {
   if (!(bytes instanceof Uint8Array) || bytes.byteLength === 0) {
     throw new Error("Dữ liệu bản vẽ GLB không hợp lệ.");
   }
@@ -129,7 +129,7 @@ ipcMain.handle("update:install", async () => {
   if (error) throw new Error(error);
   return { opened: true };
 });
-ipcMain.handle("update:details", async (_event, url: string) => {
+ipcMain.handle("update:details", async (_event, url) => {
   const parsed = new URL(url);
   if (parsed.protocol !== "https:" || parsed.hostname !== "github.com") {
     throw new Error("Chỉ cho phép mở liên kết GitHub HTTPS.");
