@@ -23,6 +23,10 @@ Nhánh này có nền tảng mô hình BIM, kiểm tra dữ liệu, máy chủ M
 ## Ngôn ngữ và giao diện
 Nội dung hiển thị cho người dùng dùng tiếng Việt có dấu. Phông chữ mặc định cho toàn bộ giao diện và tài liệu hiển thị là Times New Roman, dự phòng Times và serif. Giao diện theo phong cách kính mờ, nền tối, điểm nhấn xanh neon và hồng.
 
+## Cập nhật phần mềm
+
+Logic kiểm tra phiên bản, xác minh SHA-256 và quy trình an toàn trước khi cài đặt nằm trong `packages/updater`. Hướng dẫn phát hành cho anh Thanh xem tại `docs/UPDATE-RELEASE-GUIDE.md`. Tích hợp với desktop host và bộ cài Windows vẫn cần hoàn thiện trước khi cập nhật tự động end-to-end.
+
 ## Cấu hình hai kho
 - `ZONE3D_CATALOG_DIR`: thư mục tệp gốc, ví dụ `D:\Kho KienTruc Zone 3D`.
 - `ZONE3D_CATALOG_INDEX_DIR`: thư mục chỉ mục trong mã nguồn, mặc định `./catalog`.
