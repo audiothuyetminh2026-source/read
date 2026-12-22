@@ -40,9 +40,14 @@ app.whenReady().then(async () => {
   createWindow();
   try {
     for (const item of await loadCatalog()) {
-      if (item.geometryAssetPath) {
-        items.set(item.id, { path: item.geometryAssetPath, name: item.name, format: item.fileFormat });
-      }
+      items.set(item.id, {
+        path: item.geometryAssetPath ?? null,
+        name: item.name,
+        format: item.fileFormat,
+        category: item.sourceCategory,
+        relativePath: item.relativePath,
+        bytes: item.bytes ?? 0
+      });
     }
     win?.webContents.send("catalog:ready", listCatalog());
   } catch (error) {
@@ -58,13 +63,14 @@ app.on("window-all-closed", () => {
 });
 
 function listCatalog() {
-  return [...items].map(([id, item]) => ({ id, name: item.name, format: item.format }));
+  return [...items].map(([id, item]) => ({ id, name: item.name, format: item.format, category: item.category, relativePath: item.relativePath, bytes: item.bytes, availableMesh: Boolean(item.path) }));
 }
 
 ipcMain.handle("catalog:list", listCatalog);
 ipcMain.handle("catalog:asset", async (_event, id) => {
   const item = items.get(id);
-  if (!item) throw new Error("Tài sản chưa có mesh tương thích; Zone3D không tạo khối hộp giả.");
+  if (!item) throw new Error("Không tìm thấy vật dụng trong Kho Kiến Trúc.");
+  if (!item.path) throw new Error("Vật dụng này hiện chỉ có thông tin danh mục (" + item.format.toUpperCase() + "), chưa có mesh 3D tương thích để chèn. Hãy bổ sung tệp GLB, GLTF, OBJ hoặc FBX vào thư mục kho.");
   return { name: item.name, format: item.format, bytes: new Uint8Array(await readFile(item.path)) };
 });
 ipcMain.handle("drawing:dirty", (_event, value) => {
