@@ -1,5 +1,5 @@
 import { app, BrowserWindow, ipcMain, dialog, shell } from "electron";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve, relative, sep, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { readFile, writeFile } from "node:fs/promises";
@@ -73,7 +73,30 @@ ipcMain.handle("catalog:asset", async (_event, id) => {
   const item = items.get(id);
   if (!item) throw new Error("Không tìm thấy vật dụng trong Kho Kiến Trúc.");
   if (!item.path) throw new Error("Vật dụng này hiện chỉ có thông tin danh mục (" + item.format.toUpperCase() + "), chưa có mesh 3D tương thích để chèn. Hãy bổ sung tệp GLB, GLTF, OBJ hoặc FBX vào thư mục kho.");
-  return { name: item.name, format: item.format, bytes: new Uint8Array(await readFile(item.path)) };
+  const bytes = new Uint8Array(await readFile(item.path));
+  const resources = [];
+  if (item.format === "gltf") {
+    let document;
+    try { document = JSON.parse(new TextDecoder().decode(bytes)); }
+    catch { throw new Error("Tệp GLTF không phải JSON hợp lệ."); }
+    const root = resolve(process.env.ZONE3D_CATALOG_DIR ?? join(app.getPath("documents"), "Zone3D", "KhoKienTruc"));
+    const base = dirname(resolve(item.path));
+    const uris = [...(document.buffers ?? []), ...(document.images ?? [])]
+      .map((entry) => entry.uri)
+      .filter((uri) => typeof uri === "string" && uri.length > 0 && !uri.startsWith("data:"));
+    for (const uri of [...new Set(uris)]) {
+      if (/^[a-z][a-z0-9+.-]*:/i.test(uri) || uri.startsWith("/") || uri.includes("\\\\")) {
+        throw new Error("GLTF chứa đường dẫn tài nguyên ngoài kho hoặc không an toàn: " + uri);
+      }
+      const target = resolve(base, decodeURIComponent(uri));
+      const rel = relative(root, target);
+      if (rel === ".." || rel.startsWith(".." + sep) || rel === "") {
+        throw new Error("Tài nguyên GLTF nằm ngoài thư mục Kho Kiến Trúc: " + uri);
+      }
+      resources.push({ uri, bytes: new Uint8Array(await readFile(target)), extension: extname(target).toLowerCase() });
+    }
+  }
+  return { name: item.name, format: item.format, bytes, resources };
 });
 ipcMain.handle("drawing:dirty", (_event, value) => {
   dirty = Boolean(value);
