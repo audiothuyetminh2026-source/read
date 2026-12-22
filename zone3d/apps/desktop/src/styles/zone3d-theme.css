@@ -1,7 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
-
 :root {
-  font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+  font-family: 'Times New Roman', Times, serif;
   color: #f6f7ff;
   color-scheme: dark;
   --nen-chinh: #080d1c;
@@ -14,8 +12,9 @@
   --chu-phu: #b8c2d9;
   --bong-mem: 0 18px 48px rgba(0, 0, 0, .32);
 }
-* { box-sizing: border-box; }
-html, body { margin: 0; min-height: 100%; background: radial-gradient(ellipse at 18% 12%, rgba(53,232,255,.13), transparent 42%), radial-gradient(ellipse at 82% 88%, rgba(255,91,214,.12), transparent 40%), var(--nen-chinh); color: var(--chu-chinh); font-family: 'Be Vietnam Pro','Inter',sans-serif; }
+* { box-sizing: border-box; font-family: 'Times New Roman', Times, serif; }
+button, input, select, textarea { font: inherit; }
+html, body { margin: 0; min-height: 100%; background: radial-gradient(ellipse at 18% 12%, rgba(53,232,255,.13), transparent 42%), radial-gradient(ellipse at 82% 88%, rgba(255,91,214,.12), transparent 40%), var(--nen-chinh); color: var(--chu-chinh); font-family: 'Times New Roman', Times, serif; }
 .zone3d-panel { background: var(--kinh-nen); border: 1px solid var(--kinh-vien); border-radius: 18px; box-shadow: var(--bong-mem); backdrop-filter: blur(22px) saturate(145%); -webkit-backdrop-filter: blur(22px) saturate(145%); }
 .zone3d-accent { box-shadow: 0 0 0 1px rgba(53,232,255,.42), 0 0 24px rgba(53,232,255,.18), 0 0 34px rgba(255,91,214,.10); }
 .zone3d-button { color: #fff; border: 1px solid rgba(53,232,255,.42); background: linear-gradient(110deg, rgba(53,232,255,.16), rgba(255,91,214,.14)); border-radius: 12px; transition: transform .18s ease, box-shadow .22s ease, border-color .22s ease; }
