@@ -9,6 +9,9 @@ on:
 jobs:
   windows-package:
     runs-on: windows-latest
+    env:
+      ZONE3D_COMMIT: ${{ github.sha }}
+      ZONE3D_RELEASE_BRANCH: main
     defaults:
       run:
         working-directory: zone3d
