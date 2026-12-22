@@ -454,7 +454,7 @@ function route() {
   if (h === '#/blog') return viewBlog();
   if (h.startsWith('#/blog/')) return viewBlogDetail(h.slice(7));
   if (h === '#/chat-nhom') return viewChats();
-  if (h.startsWith('#/chat-nhom/')) return viewChatRoom(h.slice(11));
+  if (h.startsWith('#/chat-nhom/')) return viewChatRoom(h.slice(12));
   if (h === '#/kho-game') return viewGames();
   if (h === '#/mobile') return viewSimple('📱 Zing Me mobile', '', '<p>Bản Zing Me cho điện thoại đang được khôi phục. Hiện anh dùng bản web này trên trình duyệt điện thoại cũng rất mượt rồi!</p>');
   if (h === '#/thinh-thay') return viewSimple('🔮 Thỉnh Thầy', '', '<p>Thầy phán hôm nay: Anh Thanh nên ghé tưới bông cho bạn bè, vận may sẽ tới! 🌸</p><button class="btn" style="margin-top:10px" onclick="location.hash=\'#/ban-be\'">Đi tưới bông ngay</button>');
