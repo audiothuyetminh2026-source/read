@@ -156,8 +156,8 @@ const server = http.createServer(async (req, res) => {
   // Photo: local uploads arrive as data URLs; pasted image URLs are also supported.
   if (req.method === 'POST' && p === '/api/photos') {
     const b = await readBody(req), image = typeof b.image === 'string' ? b.image.trim() : '';
-    const validUrl = /^https?:\\/\\//i.test(image);
-    const validData = /^data:image\\/(png|jpeg|jpg|gif|webp);base64,[a-z0-9+/=]+$/i.test(image);
+    const validUrl = /^https?:\/\//i.test(image);
+    const validData = /^data:image\/(png|jpeg|jpg|gif|webp);base64,[a-z0-9+/=]+$/i.test(image);
     if (!image || (!validUrl && !validData)) return send(res, 400, { error: 'Ảnh phải là link HTTP(S) hoặc ảnh tải lên hợp lệ' });
     if (image.length > 2800000) return send(res, 413, { error: 'Ảnh quá lớn (giới hạn khoảng 2 MB)' });
     const photo = { id: uid(), author: db.me, image, caption: String(b.caption || '').trim().slice(0, 500), time: now(), likes: 0, comments: [] };
