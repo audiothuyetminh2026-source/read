@@ -109,8 +109,7 @@ async function add(item) {
       node.receiveShadow = true;
     }
   });
-  drawingRoot.add(object);
-  objects.push(object);
+  addSceneObject(object);
   const start = performance.now();
   function reveal() {
     const progress = Math.min(1, (performance.now() - start) / 420);
@@ -176,9 +175,14 @@ document.querySelector("#search").oninput = (event) => {
 };
 
 function setDirty(){drawingDirty=true;void window.zone3d.setDrawingDirty(true);}
+function addSceneObject(object){
+ drawingRoot.add(object);if(!objects.includes(object))objects.push(object);
+ const action={undo(){drawingRoot.remove(object);const i=objects.indexOf(object);if(i>=0)objects.splice(i,1);},redo(){drawingRoot.add(object);if(!objects.includes(object))objects.push(object);}};
+ undoStack.push(action);redoStack.length=0;setDirty();return object;
+}
 function makeBox(name, x,y,z,w,h,d,color="#78cde2"){
  const mesh=new T.Mesh(new T.BoxGeometry(Math.max(.1,w),Math.max(.1,h),Math.max(.1,d)),new T.MeshStandardMaterial({color,roughness:.7}));
- mesh.name=name;mesh.position.set(x,y+h/2,z);mesh.castShadow=true;mesh.receiveShadow=true;mesh.scale.setScalar(.015);drawingRoot.add(mesh);objects.push(mesh);undoStack.push(mesh);redoStack.length=0;const started=performance.now();const reveal=()=>{const t=Math.min(1,(performance.now()-started)/320);const eased=1-Math.pow(1-t,3);mesh.scale.setScalar(.015+.985*eased);if(t<1)requestAnimationFrame(reveal);else mesh.scale.setScalar(1);};requestAnimationFrame(reveal);setDirty();return mesh;
+ mesh.name=name;mesh.position.set(x,y+h/2,z);mesh.castShadow=true;mesh.receiveShadow=true;mesh.scale.setScalar(.015);addSceneObject(mesh);const started=performance.now();const reveal=()=>{const t=Math.min(1,(performance.now()-started)/320);const eased=1-Math.pow(1-t,3);mesh.scale.setScalar(.015+.985*eased);if(t<1)requestAnimationFrame(reveal);else mesh.scale.setScalar(1);};requestAnimationFrame(reveal);setDirty();return mesh;
 }
 function worldPoint(event){
  const r=renderer3d.domElement.getBoundingClientRect();const p=new T.Vector2((event.clientX-r.left)/r.width*2-1,-(event.clientY-r.top)/r.height*2+1);
@@ -186,9 +190,9 @@ function worldPoint(event){
 }
 let firstPoint=null;let tool="select";const undoStack=[],redoStack=[];
 function activateTool(next){
- if(next==="undo"){const o=undoStack.pop();if(o){drawingRoot.remove(o);objects.splice(objects.indexOf(o),1);redoStack.push(o);setDirty();}return;}
- if(next==="redo"){const o=redoStack.pop();if(o){drawingRoot.add(o);objects.push(o);undoStack.push(o);setDirty();}return;}
- if(next==="delete"){if(selected){drawingRoot.remove(selected);objects.splice(objects.indexOf(selected),1);selected=null;setDirty();}return;}
+ if(next==="undo"){const action=undoStack.pop();if(action){action.undo();redoStack.push(action);setDirty();}return;}
+ if(next==="redo"){const action=redoStack.pop();if(action){action.redo();undoStack.push(action);setDirty();}return;}
+ if(next==="delete"){if(selected){const object=selected;const parent=object.parent;const index=objects.indexOf(object);const action={undo(){if(parent)parent.add(object);if(index>=0&&!objects.includes(object))objects.splice(Math.min(index,objects.length),0,object);},redo(){object.parent?.remove(object);const i=objects.indexOf(object);if(i>=0)objects.splice(i,1);}};action.redo();undoStack.push(action);redoStack.length=0;selected=null;document.querySelector("#selected").textContent="Chưa chọn vật thể";setDirty();}return;}
  if(next==="save"||next==="export"){saveDrawing().catch(e=>toast(String(e)));return;}
  if(["column","door","window","stairs","elevator","roof"].includes(next)){const terms={column:"cột",door:"cửa",window:"cửa sổ",stairs:"cầu thang",elevator:"thang máy",roof:"mái"};const input=document.querySelector("#search");input.value=terms[next];input.dispatchEvent(new Event("input"));toast("Chọn mô hình có mesh thật trong Kho Kiến Trúc; không tạo khối thay thế.");return;}
  if(next==="catalog"){document.querySelector("#search").focus();toast("Chọn vật dụng trong Kho Kiến Trúc để chèn vào cảnh.");return;}
@@ -207,11 +211,11 @@ renderer3d.domElement.addEventListener("pointerdown",event=>{
   const a=firstPoint,b=p;firstPoint=null;const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),cx=(a.x+b.x)/2,cz=(a.z+b.z)/2;
   if(tool==="wall"||tool==="beam"){const m=makeBox(tool==="wall"?"Tường":"Dầm",cx,tool==="wall"?0:2.8,cz,len,tool==="wall"?2.8:.3,tool==="wall"?.18:.3);m.rotation.y=-Math.atan2(dz,dx);}
   if(tool==="floor"||tool==="room")makeBox(tool==="room"?"Phòng":"Sàn",cx,.02,cz,Math.max(.2,Math.abs(dx)),.08,Math.max(.2,Math.abs(dz)),tool==="room"?"#8b7de8":"#8aa7b8");
-  if(tool==="measure"){const line=new T.Line(new T.BufferGeometry().setFromPoints([a,b]),new T.LineBasicMaterial({color:"#ff5bd6"}));line.name="Đường đo";drawingRoot.add(line);objects.push(line);setDirty();toast("Khoảng cách: "+len.toFixed(2)+" m");}return;
+  if(tool==="measure"){const line=new T.Line(new T.BufferGeometry().setFromPoints([a,b]),new T.LineBasicMaterial({color:"#ff5bd6"}));line.name="Đường đo";addSceneObject(line);toast("Khoảng cách: "+len.toFixed(2)+" m");}return;
  }
- const r=renderer3d.domElement.getBoundingClientRect();const v=new T.Vector2((event.clientX-r.left)/r.width*2-1,-(event.clientY-r.top)/r.height*2+1);const ray=new T.Raycaster();ray.setFromCamera(v,camera);const hit=ray.intersectObjects(objects,true)[0];selected=hit?.object||null;document.querySelector("#selected").textContent=selected?.name||"Chưa chọn vật thể";
+ const r=renderer3d.domElement.getBoundingClientRect();const v=new T.Vector2((event.clientX-r.left)/r.width*2-1,-(event.clientY-r.top)/r.height*2+1);const ray=new T.Raycaster();ray.setFromCamera(v,camera);const hit=ray.intersectObjects(objects,true)[0];selected=hit?.object||null;while(selected?.parent&&selected.parent!==drawingRoot)selected=selected.parent;document.querySelector("#selected").textContent=selected?.name||"Chưa chọn vật thể";
 });
-document.querySelector("#open-file").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;try{const buf=await f.arrayBuffer();let obj;const ext=f.name.toLowerCase().split(".").pop();if(ext==="obj")obj=new OBJLoader().parse(new TextDecoder().decode(buf));else if(ext==="fbx")obj=new FBXLoader().parse(buf,"");else if(ext==="glb")obj=(await new GLTFLoader().parseAsync(buf,"")).scene;else throw new Error("GLTF rời có thể cần file phụ; hãy đóng gói thành GLB trước khi mở.");obj.name=f.name;obj.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;}});drawingRoot.add(obj);objects.push(obj);setDirty();toast("Đã mở mesh thật: "+f.name);}catch(err){toast("Không mở được tệp: "+err);}finally{e.target.value="";}});
+document.querySelector("#open-file").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;try{const buf=await f.arrayBuffer();let obj;const ext=f.name.toLowerCase().split(".").pop();if(ext==="obj")obj=new OBJLoader().parse(new TextDecoder().decode(buf));else if(ext==="fbx")obj=new FBXLoader().parse(buf,"");else if(ext==="glb")obj=(await new GLTFLoader().parseAsync(buf,"")).scene;else throw new Error("GLTF rời có thể cần file phụ; hãy đóng gói thành GLB trước khi mở.");obj.name=f.name;obj.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;}});addSceneObject(obj);toast("Đã mở mesh thật: "+f.name);}catch(err){toast("Không mở được tệp: "+err);}finally{e.target.value="";}});
 document.querySelectorAll(".menu button").forEach(b=>b.addEventListener("click",()=>toast(({Tệp:"Dùng Lưu, Mở hoặc Xuất file trên thanh công cụ.", "Chỉnh sửa":"Dùng Hoàn tác, Làm lại hoặc Xóa trên thanh công cụ.","Hiển thị":"Dùng chuột để xoay, pan và thu phóng khung nhìn.","Cửa sổ":"Kho Kiến Trúc và Thuộc tính đang hiển thị.","Trợ giúp":"Chọn công cụ để xem hướng dẫn thao tác."})[b.dataset.menu])));
 function showUpdate(info) {
   update = info;
@@ -264,9 +268,5 @@ document.querySelector("#install").onclick = async () => {
   }
 };
 
-if (automaticToggle.checked) {
-  void checkForUpdates();
-  setInterval(() => {
-    if (automaticToggle.checked) void checkForUpdates();
-  }, 6 * 60 * 60 * 1000);
-}
+if (automaticToggle.checked) void checkForUpdates();
+setInterval(() => { if (automaticToggle.checked) void checkForUpdates(); }, 6 * 60 * 60 * 1000);
