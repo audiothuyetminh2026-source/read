@@ -62,7 +62,7 @@ function send(res, code, body, type = 'application/json; charset=utf-8') {
 function readBody(req) {
   return new Promise(resolve => {
     let s = '';
-    req.on('data', c => { s += c; if (s.length > 1e6) req.destroy(); });
+    req.on('data', c => { s += c; if (s.length > 3200000) req.destroy(); });
     req.on('end', () => { try { resolve(JSON.parse(s || '{}')); } catch { resolve({}); } });
   });
 }
@@ -77,8 +77,10 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === 'POST' && p === '/api/groups') {
     const b = await readBody(req);
-    if (!b.name || !b.name.trim()) return send(res, 400, { error: 'Thiếu tên nhóm' });
-    const g = { id: uid(), name: b.name.trim(), desc: (b.desc || '').trim() || 'Hội nhóm mới trên Zing Me.', members: [db.me], color: '#1b7fd4', icon: b.icon || '👥' };
+    const name = typeof b.name === 'string' ? b.name.trim().slice(0, 80) : '';
+    if (!name) return send(res, 400, { error: 'Thiếu tên nhóm' });
+    const desc = typeof b.desc === 'string' ? b.desc.trim().slice(0, 500) : '';
+    const g = { id: uid(), name, desc: desc || 'Hội nhóm mới trên Zing Me.', members: [db.me], color: '#1b7fd4', icon: typeof b.icon === 'string' ? b.icon.slice(0, 8) : '👥' };
     db.groups.unshift(g); save(db); return send(res, 200, g);
   }
   if (req.method === 'POST' && p === '/api/groups/join') {
@@ -111,28 +113,36 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === 'POST' && p === '/api/friends/add') {
     const b = await readBody(req);
-    const me = db.users.find(u => u.id === db.me);
+    const current = db.users.find(u => u.id === db.me);
     const other = db.users.find(u => u.id === b.userId);
-    if (!other) return send(res, 404, { error: 'Không thấy người này' });
-    if (!me.friends.includes(other.id)) me.friends.push(other.id);
-    if (!other.friends.includes(me.id)) other.friends.push(me.id);
-    save(db); return send(res, 200, { ok: true });
+    if (!current || !other) return send(res, 404, { error: 'Không thấy người dùng' });
+    if (other.id === current.id) return send(res, 400, { error: 'Không thể tự kết bạn với chính mình' });
+    if (!Array.isArray(current.friends)) current.friends = [];
+    if (!Array.isArray(other.friends)) other.friends = [];
+    if (!current.friends.includes(other.id)) current.friends.push(other.id);
+    if (!other.friends.includes(current.id)) other.friends.push(current.id);
+    save(db); return send(res, 200, { ok: true, friends: current.friends });
   }
   if (req.method === 'POST' && p === '/api/friends/remove') {
     const b = await readBody(req);
-    const me = db.users.find(u => u.id === db.me);
+    const current = db.users.find(u => u.id === db.me);
     const other = db.users.find(u => u.id === b.userId);
-    me.friends = me.friends.filter(f => f !== b.userId);
-    if (other) other.friends = other.friends.filter(f => f !== db.me);
-    save(db); return send(res, 200, { ok: true });
+    if (!current || !other) return send(res, 404, { error: 'Không thấy người dùng' });
+    current.friends = (current.friends || []).filter(id => id !== other.id);
+    other.friends = (other.friends || []).filter(id => id !== current.id);
+    save(db); return send(res, 200, { ok: true, friends: current.friends });
   }
   // Tưới bông: tặng hoa lên tường trang cá nhân
   if (req.method === 'POST' && p === '/api/wall/flower') {
     const b = await readBody(req);
     const to = db.users.find(u => u.id === b.to);
     if (!to) return send(res, 404, { error: 'Không thấy trang cá nhân' });
-    to.flowers++;
-    const item = { id: uid(), to: b.to, from: db.me, type: 'flower', flower: b.flower || '🌸', text: (b.text || '').trim() || 'Tưới bông cho bạn nè, chúc bạn luôn tươi như hoa!', time: now() };
+    const allowedFlowers = ['🌸','🌻','🌼','🌹','🌷','🌺','💐','🌿'];
+    const flower = allowedFlowers.includes(b.flower) ? b.flower : '🌸';
+    const message = typeof b.text === 'string' ? b.text.trim().slice(0, 500) : '';
+    if (!Array.isArray(db.wall)) db.wall = [];
+    to.flowers = (Number(to.flowers) || 0) + 1;
+    const item = { id: uid(), to: b.to, from: db.me, type: 'flower', flower, text: message || 'Tưới bông cho bạn nè, chúc bạn luôn tươi như hoa!', time: now() };
     db.wall.unshift(item); save(db); return send(res, 200, item);
   }
   if (req.method === 'POST' && p === '/api/profile/mood') {
@@ -140,6 +150,81 @@ const server = http.createServer(async (req, res) => {
     const me = db.users.find(u => u.id === db.me);
     if (b.mood && b.mood.trim()) me.mood = b.mood.trim();
     save(db); return send(res, 200, me);
+  }
+
+
+  // Photo: local uploads arrive as data URLs; pasted image URLs are also supported.
+  if (req.method === 'POST' && p === '/api/photos') {
+    const b = await readBody(req), image = typeof b.image === 'string' ? b.image.trim() : '';
+    const validUrl = /^https?:\/\//i.test(image);
+    const validData = /^data:image\/(png|jpeg|jpg|gif|webp);base64,[a-z0-9+/=]+$/i.test(image);
+    if (!image || (!validUrl && !validData)) return send(res, 400, { error: 'Ảnh phải là link HTTP(S) hoặc ảnh tải lên hợp lệ' });
+    if (image.length > 2800000) return send(res, 413, { error: 'Ảnh quá lớn (giới hạn khoảng 2 MB)' });
+    const photo = { id: uid(), author: db.me, image, caption: String(b.caption || '').trim().slice(0, 500), time: now(), likes: 0, comments: [] };
+    if (!Array.isArray(db.photos)) db.photos = [];
+    db.photos.unshift(photo); save(db); return send(res, 201, photo);
+  }
+  if (req.method === 'POST' && p === '/api/photos/like') {
+    const b = await readBody(req), photo = (db.photos || []).find(x => x.id === b.photoId);
+    if (!photo) return send(res, 404, { error: 'Không thấy ảnh' });
+    photo.likes = (Number(photo.likes) || 0) + 1; save(db); return send(res, 200, photo);
+  }
+  if (req.method === 'POST' && p === '/api/photos/comment') {
+    const b = await readBody(req), photo = (db.photos || []).find(x => x.id === b.photoId);
+    const text = typeof b.text === 'string' ? b.text.trim().slice(0, 500) : '';
+    if (!photo) return send(res, 404, { error: 'Không thấy ảnh' });
+    if (!text) return send(res, 400, { error: 'Bình luận không được để trống' });
+    photo.comments = Array.isArray(photo.comments) ? photo.comments : [];
+    const comment = { id: uid(), author: db.me, text, time: now() };
+    photo.comments.push(comment); save(db); return send(res, 201, comment);
+  }
+  // Independent blog articles.
+  if (req.method === 'POST' && p === '/api/blog') {
+    const b = await readBody(req), title = typeof b.title === 'string' ? b.title.trim().slice(0, 120) : '';
+    const content = typeof b.content === 'string' ? b.content.trim().slice(0, 12000) : '';
+    if (!title || !content) return send(res, 400, { error: 'Cần nhập tiêu đề và nội dung blog' });
+    if (!Array.isArray(db.blogs)) db.blogs = [];
+    const article = { id: uid(), author: db.me, title, content, time: now(), likes: 0, comments: [] };
+    db.blogs.unshift(article); save(db); return send(res, 201, article);
+  }
+  if (req.method === 'POST' && p === '/api/blog/like') {
+    const b = await readBody(req), article = (db.blogs || []).find(x => x.id === b.blogId);
+    if (!article) return send(res, 404, { error: 'Không thấy bài blog' });
+    article.likes = (Number(article.likes) || 0) + 1; save(db); return send(res, 200, article);
+  }
+  if (req.method === 'POST' && p === '/api/blog/comment') {
+    const b = await readBody(req), article = (db.blogs || []).find(x => x.id === b.blogId);
+    const text = typeof b.text === 'string' ? b.text.trim().slice(0, 500) : '';
+    if (!article) return send(res, 404, { error: 'Không thấy bài blog' });
+    if (!text) return send(res, 400, { error: 'Bình luận không được để trống' });
+    article.comments = Array.isArray(article.comments) ? article.comments : [];
+    const comment = { id: uid(), author: db.me, text, time: now() };
+    article.comments.push(comment); save(db); return send(res, 201, comment);
+  }
+  // Group chat rooms and durable messages.
+  if (req.method === 'POST' && p === '/api/chat/rooms') {
+    const b = await readBody(req), name = typeof b.name === 'string' ? b.name.trim().slice(0, 80) : '';
+    if (!name) return send(res, 400, { error: 'Thiếu tên phòng chat' });
+    if (!Array.isArray(db.chatRooms)) db.chatRooms = [];
+    const room = { id: uid(), name, creator: db.me, members: [db.me], messages: [], createdAt: now() };
+    db.chatRooms.unshift(room); save(db); return send(res, 201, room);
+  }
+  if (req.method === 'POST' && p === '/api/chat/join') {
+    const b = await readBody(req), room = (db.chatRooms || []).find(x => x.id === b.roomId);
+    if (!room) return send(res, 404, { error: 'Không thấy phòng chat' });
+    room.members = Array.isArray(room.members) ? room.members : [];
+    if (!room.members.includes(db.me)) room.members.push(db.me);
+    save(db); return send(res, 200, room);
+  }
+  if (req.method === 'POST' && p === '/api/chat/messages') {
+    const b = await readBody(req), room = (db.chatRooms || []).find(x => x.id === b.roomId);
+    const message = typeof b.text === 'string' ? b.text.trim().slice(0, 2000) : '';
+    if (!room) return send(res, 404, { error: 'Không thấy phòng chat' });
+    if (!(room.members || []).includes(db.me)) return send(res, 403, { error: 'Anh cần tham gia phòng chat trước' });
+    if (!message) return send(res, 400, { error: 'Tin nhắn không được để trống' });
+    room.messages = Array.isArray(room.messages) ? room.messages : [];
+    const item = { id: uid(), author: db.me, text: message, time: now() };
+    room.messages.push(item); save(db); return send(res, 201, item);
   }
 
   // Tệp tĩnh

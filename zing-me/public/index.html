@@ -101,6 +101,41 @@
   .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #222; color: #fff; padding: 11px 22px; border-radius: 24px; z-index: 99; display: none; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
   .empty { color: #999; text-align: center; padding: 26px 10px; }
   @media (max-width: 760px) { .sidebar { display: none; } .topnav { display: none; } .grid { grid-template-columns: 1fr; } }
+
+/* Giao dien hoai niem Zing Me 2009-2014 */
+body{background:#fff;color:#333;font:12px Tahoma,Arial,sans-serif}
+.topbar{background:#202326;border-bottom:3px solid #1686bd;height:42px}
+.topbar-in{max-width:960px;height:39px;gap:16px}
+.logo{font-size:25px;letter-spacing:-1px}
+.wrap{max-width:960px;min-height:calc(100vh - 42px);box-shadow:none;border-left:1px solid #e2e7ea;border-right:1px solid #e2e7ea}
+.sidebar{width:155px;background:#fff;border-right:1px solid #d8e0e5}
+.me-box{padding:10px 8px}.menu a{padding:6px 9px;font-size:12px;gap:8px}.ic{width:22px;height:22px;font-size:12px}
+.side-title{font-size:11px;padding:10px 8px 4px}.game-item{padding:5px 8px;gap:8px;font-size:12px}.game-ic{width:24px;height:24px;font-size:13px}
+.main{background:#fff}.notice{background:#e5f3fa;border-color:#c7e2ed;font-size:12px}
+.composer{margin:10px 12px 0;border-color:#d7e0e5}.composer textarea{font-size:13px;padding:9px}
+.content{padding:12px}.tabs{gap:0;padding:10px 12px 0}.tabs a{font-size:12px;padding:8px 13px}
+.post{border:0;border-bottom:1px solid #e2e7ea;margin-bottom:5px}.post-head{padding:8px 10px 3px}.post-body{padding:4px 10px 8px 58px;font-size:12px}.post-foot{padding:0 10px 9px 58px}
+.card{border-color:#dce3e7;padding:12px}.card h2{font-size:14px}.person,.group-card{padding:10px}.btn{border-radius:1px}
+@media(max-width:760px){.sidebar{display:none}.wrap{border:0}.topbar-in{padding:0 8px}}
+
+
+/* Cot phai theo bo cuc Zing Me cu */
+.classic-right{width:174px;flex:none;border-left:1px solid #e1e6e9;background:#fff;padding:10px 8px;min-height:calc(100vh - 42px);font-size:11px}
+.cr-box{border:1px solid #e1e6e9;margin-bottom:9px;padding:8px;background:#fff}
+.cr-title{font-weight:700;color:#5b6e79;border-bottom:1px solid #e8ecef;padding-bottom:6px;margin-bottom:6px}
+.cr-row{display:flex;gap:6px;align-items:center;padding:5px 0;border-bottom:1px dotted #e8ecef}
+.cr-row .avatar{width:25px!important;height:25px!important;font-size:9px!important}
+.cr-note{color:#7c898f;line-height:1.5}
+@media(max-width:900px){.classic-right{display:none}.wrap{max-width:760px}}
+
+
+  .media-img{display:block;width:100%;max-height:360px;object-fit:contain;background:#f4f4f4;margin-top:8px}
+  .comment-line{font-size:13px;border-top:1px dotted #ddd;padding:6px 0}.chat-log{background:#f6f8fa;border:1px solid #ddd;padding:12px;min-height:180px;max-height:360px;overflow:auto;margin:12px 0}
+  .chat-bubble{background:#fff;border:1px solid #e2e2e2;border-radius:8px;padding:8px 10px;margin:7px 0;max-width:85%}.chat-bubble.mine{margin-left:auto;background:#e8f4ff}
+  .game-field{background:linear-gradient(#bde8ff,#effbdc);border:2px solid #83b96a;border-radius:8px;padding:20px;text-align:center;min-height:180px}
+  .game-field button{font-size:36px;background:#fff;border:2px solid #8bc34a;border-radius:12px;padding:12px;margin:8px}
+
+.zm-ic{width:26px;height:26px;border-radius:7px;object-fit:cover;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.18)} .zm-ic.lg{width:46px;height:46px;border-radius:11px} .zm-ic.sm{width:22px;height:22px;border-radius:6px} .side-active .zm-ic{width:24px;height:24px}
 </style>
 </head>
 <body>
@@ -108,15 +143,19 @@
   <button class="hamburger" onclick="location.hash='#/'" title="Trang chủ">☰</button>
   <div class="logo" onclick="location.hash='#/'"><span class="z">Z</span><span class="i">i</span><span class="n">n</span><span class="g">g</span><span class="me">me</span><span class="star">★</span></div>
   <div class="search"><input id="q" type="text" placeholder="Tìm game, ứng dụng hoặc người nào đó" onkeydown="if(event.key==='Enter')doSearch()"><button onclick="doSearch()">🔍</button></div>
-  <nav class="topnav"><a href="#/kho-game">GAME</a><a href="#/">NEWS</a><a href="#/blog">MP3</a></nav>
+  <nav class="topnav"><a href="#/">Hoạt động</a><a href="#/ban-be">Bạn bè</a><a href="#/hoi-nhom">Hội nhóm</a></nav>
 </div></header>
 <div class="wrap">
   <aside class="sidebar" id="sidebar"></aside>
   <main class="main" id="main"></main>
+  <aside class="classic-right" id="classicRight"></aside>
 </div>
 <div class="toast" id="toast"></div>
+<script src="icons.js"></script>
 <script>
 let db = null;
+const ZI = window.ZING_ICONS || {};
+const zic = (name, cls="") => `<img class="zm-ic ${cls}" src="${ZI[name] || ("icons/" + name + ".png")}" alt="">`;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const user = id => db.users.find(u => u.id === id) || { name: 'Người dùng', color: '#888', flowers: 0, friends: [] };
@@ -133,30 +172,49 @@ async function api(path, body) {
 async function load() { db = await (await fetch('/api/state')).json(); renderSidebar(); route(); }
 async function refresh() { db = await (await fetch('/api/state')).json(); renderSidebar(); route(); }
 
+function renderClassicRight() {
+  const el = $('#classicRight');
+  if (!el || !db) return;
+  const m = me();
+  const friends = (m.friends || []).slice(0,5).map(id => user(id));
+  const birthdays = db.users.filter(u => u.id !== db.me).slice(0,3);
+  el.innerHTML = `
+    <div class="cr-box"><div class="cr-title">Bạn bè đang online</div>
+      ${friends.map(u => `<div class="cr-row">${av(u,25)}<div><a href="#/trang/${u.id}">${esc(u.name)}</a><div class="cr-note">Đang hoạt động</div></div></div>`).join('') || '<div class="cr-note">Chưa có bạn bè online.</div>'}
+    </div>
+    <div class="cr-box"><div class="cr-title">Sinh nhật bạn bè</div>
+      ${birthdays.map(u => `<div class="cr-row">${av(u,25)}<div><a href="#/trang/${u.id}">${esc(u.name)}</a><div class="cr-note">Gửi lời chúc</div></div></div>`).join('')}
+    </div>
+    <div class="cr-box"><div class="cr-title">Tìm bạn từ mạng khác</div><div class="cr-note">Tìm thêm bạn bè và kết nối lại với những người quen cũ trên Zing Me.</div></div>
+    <div class="cr-box"><div class="cr-title">Ứng dụng nổi bật</div><div class="cr-note">${[["khu-vuon-tren-may","Khu Vườn Trên Mây"],["gunny","Gunny"],["nong-trai-vui-ve","Nông Trại Vui Vẻ"]].map(([i,n])=>`<div class="cr-row">${zic(i,"sm")}<a href="#/kho-game">${n}</a></div>`).join("")}</div></div>`;
+}
 function renderSidebar() {
+  renderClassicRight();
   const m = me(); const h = location.hash || '#/';
-  const item = (href, icon, bg, label) => `<a href="${href}" class="${h === href ? 'on' : ''}"><span class="ic" style="background:${bg}">${icon}</span>${label}</a>`;
+  const item = (href, icon, bg, label) => `<a href="${href}" class="${h === href ? 'on' : ''}">${zic(icon)}${label}</a>`;
   $('#sidebar').innerHTML = `
     <div class="me-box">${av(m, 44)}<div><div class="me-name" onclick="location.hash='#/trang/${m.id}'">${esc(m.name)}</div><span class="level">LEVEL 1</span></div></div>
-    <div class="side-active" onclick="location.hash='#/'"><span class="ic">☰</span>Hoạt động</div>
+    <div class="side-active" onclick="location.hash='#/'">${zic('hoat-dong')}Hoạt động</div>
     <nav class="menu">
-      ${item('#/photo','🖼️','#12a5b4','Photo')}
-      ${item('#/blog','📝','#e94f8a','Blog')}
-      ${item('#/chat-nhom','💬','#43a047','Chat nhóm')}
-      ${item('#/kho-game','🎮','#7e57c2','Kho game')}
-      ${item('#/mobile','📱','#1b9bd4','Zing Me mobile')}
-      ${item('#/hoi-nhom','👥','#fb8c00','Hội nhóm')}
-      ${item('#/ban-be','🧑‍🤝‍🧑','#5e35b1','Bạn bè')}
+      ${item('#/photo','photo','#12a5b4','Photo')}
+      ${item('#/blog','blog','#e94f8a','Blog')}
+      ${item('#/chat-nhom','chat-nhom','#43a047','Chat nhóm')}
+      ${item('#/kho-game','kho-game','#7e57c2','Kho game')}
+      ${item('#/mobile','zing-me-mobile','#1b9bd4','Zing Me mobile')}
+      ${item('#/hoi-nhom','hoi-nhom','#fb8c00','Hội nhóm')}
+      ${item('#/ban-be','ban-be','#5e35b1','Bạn bè')}
     </nav>
     <div class="side-title">GAME HOT</div>
-    <div class="game-item" onclick="location.hash='#/kho-game'"><span class="game-ic" style="background:#43a047">☁️</span>Khu Vườn Trên Mây</div>
-    <div class="game-item" onclick="location.hash='#/kho-game'"><span class="game-ic" style="background:#8d6e63">🐟</span>Nhai Cơ</div>
-    <div class="game-item" onclick="location.hash='#/kho-game'"><span class="game-ic" style="background:#6a1b9a">⚔️</span>Thiên Hành Kiếm<span class="hot">HOT</span></div>
+    <div class="game-item" onclick="location.hash='#/kho-game'">${zic('khu-vuon-tren-may')}Khu Vườn Trên Mây</div>
+    <div class="game-item" onclick="location.hash='#/kho-game'">${zic('nhai-co')}Nhai Cơ</div>
+    <div class="game-item" onclick="location.hash='#/kho-game'">${zic('thien-hanh-kiem')}Thiên Hành Kiếm<span class="hot">HOT</span></div>
+    <div class="game-item" onclick="location.hash='#/kho-game'">${zic('gunny')}Gunny</div>
     <div class="side-title">MỚI DÙNG</div>
-    <div class="game-item" onclick="location.hash='#/thinh-thay'"><span class="game-ic" style="background:#3949ab">🔮</span>Thỉnh Thầy</div>
-    <div class="game-item" onclick="location.hash='#/chia-se-file'"><span class="game-ic" style="background:#90a4ae">📁</span>Chia sẻ file</div>
-    <div class="game-item" onclick="location.hash='#/qua-tang'"><span class="game-ic" style="background:#e91e63">🎁</span>Quà Tặng</div>
-    <div class="game-item" onclick="location.hash='#/kho-game'"><span class="game-ic" style="background:#7e57c2">🎮</span>Kho game</div>`;
+    <div class="game-item" onclick="location.hash='#/kho-game'">${zic('nong-trai-vui-ve')}Nông Trại Vui Vẻ</div>
+    <div class="game-item" onclick="location.hash='#/thinh-thay'">${zic('thinh-thay')}Thỉnh Thầy</div>
+    <div class="game-item" onclick="location.hash='#/chia-se-file'">${zic('chia-se-file')}Chia sẻ file</div>
+    <div class="game-item" onclick="location.hash='#/qua-tang'">${zic('qua-tang')}Quà Tặng</div>
+    <div class="game-item" onclick="location.hash='#/kho-game'">${zic('kho-game')}Kho game</div>`;
 }
 
 function notice() {
@@ -329,10 +387,68 @@ async function sendFlower(toId) {
   refresh();
 }
 
+
+function photoCard(p) {
+  const a=user(p.author);
+  return `<article class="post"><div class="post-head">${av(a,38)}<div><b class="post-name">${esc(a.name)}</b><div class="post-meta">${esc(p.time)}</div></div></div>
+    <div class="post-body">${esc(p.caption||'')}</div><div class="content"><img class="media-img" src="${esc(p.image)}" alt="Ảnh của ${esc(a.name)}" loading="lazy"></div>
+    <div class="post-foot"><a onclick="likePhoto('${p.id}')">👍 Thích (${p.likes||0})</a><a onclick="commentPhoto('${p.id}')">💬 Bình luận</a></div>
+    <div class="content">${(p.comments||[]).map(c=>`<div class="comment-line"><b>${esc(user(c.author).name)}:</b> ${esc(c.text)}</div>`).join('')}</div></article>`;
+}
+async function uploadPhoto() {
+  const file=$('#photoFile').files[0], url=$('#photoUrl').value.trim(), caption=$('#photoCaption').value.trim();
+  let image=url;
+  if(file){if(!file.type.startsWith('image/')){toast('Vui lòng chọn tệp ảnh');return;} if(file.size>2000000){toast('Ảnh tối đa 2 MB');return;}
+    image=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});
+  }
+  if(!image){toast('Chọn ảnh từ máy hoặc dán link ảnh');return;}
+  await api('/api/photos',{image,caption});toast('Đã đăng ảnh!');refresh();
+}
+async function likePhoto(id){await api('/api/photos/like',{photoId:id});refresh();}
+async function commentPhoto(id){const text=prompt('Nhập bình luận ảnh:');if(!text||!text.trim())return;await api('/api/photos/comment',{photoId:id,text});refresh();}
+function viewPhoto(){const photos=db.photos||[];$('#main').innerHTML=notice()+tabs('PHOTO')+`<div class="content">
+  <div class="card"><h2>🖼️ Đăng ảnh mới</h2><label>Chọn ảnh từ máy</label><input id="photoFile" type="file" accept="image/*" style="display:block;margin:8px 0">
+  <label>Hoặc dán link ảnh</label><input id="photoUrl" type="text" placeholder="https://.../anh.jpg">
+  <input id="photoCaption" type="text" placeholder="Viết chú thích cho ảnh..." style="margin-top:8px">
+  <button class="btn green" style="margin-top:10px" onclick="uploadPhoto()">Đăng ảnh</button></div>
+  <div class="card"><h2>Album ảnh của tôi và bạn bè (${photos.length})</h2>
+  ${photos.map(photoCard).join('')||'<div class="empty">Chưa có ảnh. Hãy đăng tấm ảnh đầu tiên!</div>'}</div></div>`;}
+function blogCard(b){const a=user(b.author);return `<article class="post"><div class="post-head">${av(a,38)}<div><b class="post-name">${esc(a.name)}</b><div class="post-meta">${esc(b.time)}</div></div></div>
+  <div class="post-body"><h2><a href="#/blog/${b.id}">${esc(b.title)}</a></h2><p>${esc(b.content.slice(0,260))}${b.content.length>260?'…':''}</p><p style="margin-top:8px"><a href="#/blog/${b.id}">Đọc tiếp →</a></p></div>
+  <div class="post-foot"><a onclick="likeBlog('${b.id}')">👍 Thích (${b.likes||0})</a><a href="#/blog/${b.id}">💬 Bình luận (${(b.comments||[]).length})</a></div></article>`;}
+function viewBlog(){const blogs=db.blogs||[];$('#main').innerHTML=notice()+tabs('BLOG')+`<div class="content"><div class="card"><h2>📝 Viết blog mới</h2>
+  <input id="blogTitle" type="text" placeholder="Tiêu đề bài viết"><textarea id="blogContent" class="box" rows="5" placeholder="Chia sẻ câu chuyện của bạn..." style="margin-top:8px"></textarea>
+  <button class="btn green" style="margin-top:10px" onclick="createBlog()">Đăng blog</button></div>
+  <h2 style="margin:12px 0">Bài viết cộng đồng (${blogs.length})</h2>${blogs.map(blogCard).join('')||'<div class="card empty">Chưa có bài blog nào.</div>'}</div>`;}
+async function createBlog(){const title=$('#blogTitle').value.trim(),content=$('#blogContent').value.trim();if(!title||!content){toast('Nhập tiêu đề và nội dung blog');return;}await api('/api/blog',{title,content});toast('Đã đăng blog');refresh();}
+async function likeBlog(id){await api('/api/blog/like',{blogId:id});refresh();}
+async function commentBlog(id){const text=prompt('Nhập bình luận blog:');if(!text||!text.trim())return;await api('/api/blog/comment',{blogId:id,text});refresh();}
+function viewBlogDetail(id){const b=(db.blogs||[]).find(x=>x.id===id);if(!b){$('#main').innerHTML='<div class="content">Không tìm thấy blog. <a href="#/blog">Quay lại</a></div>';return;}
+  $('#main').innerHTML=notice()+tabs('BLOG')+`<div class="content"><article class="post"><div class="post-head">${av(user(b.author),42)}<div><b>${esc(user(b.author).name)}</b><div class="post-meta">${esc(b.time)}</div></div></div>
+  <div class="post-body"><h2>${esc(b.title)}</h2><p style="white-space:pre-wrap;margin-top:12px">${esc(b.content)}</p></div><div class="post-foot"><a onclick="likeBlog('${b.id}')">👍 Thích (${b.likes||0})</a><a onclick="commentBlog('${b.id}')">💬 Bình luận</a></div>
+  <div class="content">${(b.comments||[]).map(c=>`<div class="comment-line"><b>${esc(user(c.author).name)}:</b> ${esc(c.text)}</div>`).join('')}</div></article><a href="#/blog">← Tất cả bài blog</a></div>`;}
+async function createChatRoom(){const name=$('#roomName').value.trim();if(!name){toast('Nhập tên phòng chat');return;}const room=await api('/api/chat/rooms',{name});location.hash='#/chat-nhom/'+room.id;refresh();}
+async function joinChat(id){await api('/api/chat/join',{roomId:id});location.hash='#/chat-nhom/'+id;refresh();}
+async function sendChat(id){const text=$('#chatText').value.trim();if(!text)return;await api('/api/chat/messages',{roomId:id,text});refresh();}
+function viewChats(){const rooms=db.chatRooms||[];$('#main').innerHTML=notice()+`<div class="content"><div class="card"><h2>💬 Tạo phòng chat nhóm</h2><div class="row"><input type="text" id="roomName" placeholder="Tên phòng chat"><button class="btn green" onclick="createChatRoom()">Tạo phòng</button></div></div>
+  <div class="card"><h2>Phòng chat (${rooms.length})</h2>${rooms.map(r=>`<div class="wall-item"><div style="flex:1"><b>${esc(r.name)}</b><div class="muted">${(r.members||[]).length} thành viên · ${(r.messages||[]).length} tin nhắn</div></div><a class="btn" href="#/chat-nhom/${r.id}">Mở phòng</a></div>`).join('')||'<div class="empty">Chưa có phòng chat nào.</div>'}</div></div>`;}
+function viewChatRoom(id){const r=(db.chatRooms||[]).find(x=>x.id===id);if(!r){viewChats();return;}const joined=(r.members||[]).includes(db.me);
+  $('#main').innerHTML=notice()+`<div class="content"><div class="card"><h2>💬 ${esc(r.name)}</h2><div class="muted">Thành viên: ${(r.members||[]).map(mid=>esc(user(mid).name)).join(' · ')||'Chưa có'}</div>
+  ${joined?`<div class="chat-log" id="chatLog">${(r.messages||[]).map(m=>`<div class="chat-bubble ${m.author===db.me?'mine':''}"><b>${esc(user(m.author).name)}</b><div>${esc(m.text)}</div><small class="muted">${esc(m.time)}</small></div>`).join('')||'Chưa có tin nhắn. Hãy bắt đầu trò chuyện!'}</div>
+  <div class="row"><input id="chatText" type="text" placeholder="Nhập tin nhắn..." onkeydown="if(event.key==='Enter')sendChat('${id}')"><button class="btn green" onclick="sendChat('${id}')">Gửi</button><button class="btn gray" onclick="refresh()">Làm mới</button></div>`
+  :`<p style="margin:12px 0">Tham gia phòng để xem và gửi tin nhắn.</p><button class="btn green" onclick="joinChat('${id}')">Tham gia phòng</button>`}</div><a href="#/chat-nhom">← Danh sách phòng</a></div>`;if(joined)window._chatTimer=setInterval(()=>{if(location.hash==='#/chat-nhom/'+id)refresh();},3000);}
+let gardenScore=0, gardenHarvest=0;
+function viewGames(){const games=[['khu-vuon-tren-may','Khu Vườn Trên Mây','Game trồng cây hoài niệm'],['nong-trai-vui-ve','Nông Trại Vui Vẻ','Trồng trọt và thu hoạch'],['gunny','Gunny','Game bắn gà tọa độ'],['thien-hanh-kiem','Thiên Hành Kiếm','Game kiếm hiệp hoài niệm'],['nhai-co','Nhai Cơ','Game giải trí cổ điển']];
+  $('#main').innerHTML=notice()+tabs('GAME')+`<div class="content"><div class="card"><h2>${zic('kho-game')} Kho game hoài niệm</h2>${games.map(([i,n,d])=>`<div class="wall-item">${zic(i,'lg')}<div><b>${n}</b><div class="muted">${d}</div></div></div>`).join('')}</div>
+  <div class="card"><h2>🌱 Mini game: Vườn cây vui vẻ</h2><p>Nhấn nút để gieo hạt, chăm cây rồi thu hoạch. Điểm được giữ trong phiên chơi hiện tại.</p>
+  <div class="game-field"><div style="font-size:52px">${gardenHarvest%3===0?'🌱':gardenHarvest%3===1?'🌿':'🌳'}</div><b>Điểm: ${gardenScore} · Đã thu hoạch: ${gardenHarvest}</b><div><button onclick="gardenAction()">${gardenHarvest%3===0?'🌱 Gieo hạt':gardenHarvest%3===1?'💧 Tưới cây':'🧺 Thu hoạch'}</button></div><small>Gieo → tưới → thu hoạch để nhận 10 điểm.</small></div></div></div>`;}
+function gardenAction(){if(gardenHarvest%3===2){gardenScore+=10;gardenHarvest++;toast('Thu hoạch thành công! +10 điểm');}else{gardenHarvest++;toast(gardenHarvest%3===1?'Đã gieo hạt!':'Cây đã lớn, chuẩn bị thu hoạch!');}viewGames();}
+
 function viewSimple(title, tab, body) {
   $('#main').innerHTML = notice() + tabs(tab) + `<div class="content"><div class="card"><h2>${title}</h2>${body}</div></div>`;
 }
 function route() {
+  if (window._chatTimer) { clearInterval(window._chatTimer); window._chatTimer = null; }
   if (!db) return;
   renderSidebar();
   const h = location.hash || '#/';
@@ -341,14 +457,16 @@ function route() {
   if (h === '#/hoi-nhom') return viewGroups();
   if (h.startsWith('#/nhom/')) return viewGroup(h.slice(7));
   if (h.startsWith('#/trang/')) return viewProfile(h.slice(8));
-  if (h === '#/photo') return viewSimple('🖼️ Photo', 'PHOTO', '<p>Album ảnh hoài niệm Zing Me: ảnh bìa, ảnh hội nhóm và những khoảnh khắc 2009-2014.</p><div class="banner" style="margin:14px 0"><div class="coins">🌸 ☁️ 🎮 🌻</div><div>Khu Vườn Trên Mây · Nông Trại Vui Vẻ · Gunny</div></div><p class="muted">Tính năng đăng ảnh sẽ khôi phục ở bản sau. Anh ghé <a href="#/hoi-nhom">hội nhóm</a> chia sẻ kỷ niệm trước nhé!</p>');
-  if (h === '#/blog') return viewSimple('📝 Blog', 'BLOG', db.posts.slice(0,4).map(p => `<div class="wall-item">${av(user(p.author),38)}<div><span class="post-name" onclick="location.hash='#/trang/${p.author}'">${esc(user(p.author).name)}</span><div>${esc(p.text)}</div><div class="muted">${esc(p.time)}</div></div></div>`).join(''));
-  if (h === '#/chat-nhom') return viewSimple('💬 Chat nhóm', '', '<p>Phòng chat của các hội nhóm:</p>' + db.groups.map(g => `<div class="wall-item"><div class="avatar" style="background:${g.color};width:38px;height:38px;border-radius:9px">${g.icon}</div><div><a href="#/nhom/${g.id}"><b>${esc(g.name)}</b></a><div class="muted">${g.members.length} thành viên đang chờ anh vào trò chuyện</div></div></div>`).join(''));
-  if (h === '#/kho-game') return viewSimple('🎮 Kho game', 'GAME', [['☁️','Khu Vườn Trên Mây','#43a047'],['🐟','Nhai Cơ','#8d6e63'],['⚔️','Thiên Hành Kiếm','#6a1b9a'],['🌾','Nông Trại Vui Vẻ','#fb8c00'],['🐔','Gunny','#e53935'],['🏠','Nhà Hàng Vui Vẻ','#1b9bd4']].map(([i,n,c]) => `<div class="wall-item"><div class="avatar" style="background:${c};width:44px;height:44px;border-radius:9px;font-size:20px">${i}</div><div style="flex:1"><b>${n}</b><div class="muted">Game huyền thoại một thời trên Zing Me</div></div><button class="btn green" onclick="toast('Game ${n} sẽ khôi phục ở bản sau anh nhé!')">Chơi ngay</button></div>`).join(''));
-  if (h === '#/mobile') return viewSimple('📱 Zing Me mobile', '', '<p>Bản Zing Me cho điện thoại đang được khôi phục. Hiện anh dùng bản web này trên trình duyệt điện thoại cũng rất mượt rồi!</p>');
-  if (h === '#/thinh-thay') return viewSimple('🔮 Thỉnh Thầy', '', '<p>Thầy phán hôm nay: Anh Thanh nên ghé tưới bông cho bạn bè, vận may sẽ tới! 🌸</p><button class="btn" style="margin-top:10px" onclick="location.hash=\'#/ban-be\'">Đi tưới bông ngay</button>');
-  if (h === '#/chia-se-file') return viewSimple('📁 Chia sẻ file', '', '<p>Chia sẻ file với bạn bè và hội nhóm sẽ khôi phục ở bản sau.</p>');
-  if (h === '#/qua-tang') return viewSimple('🎁 Quà Tặng', '', '<p>Tặng quà cho bạn bè bằng cách tưới bông lên trang cá nhân của họ nhé anh!</p><button class="btn pink" style="margin-top:10px" onclick="location.hash=\'#/ban-be\'">Chọn bạn để tặng</button>');
+  if (h === '#/photo') return viewPhoto();
+  if (h === '#/blog') return viewBlog();
+  if (h.startsWith('#/blog/')) return viewBlogDetail(h.slice(7));
+  if (h === '#/chat-nhom') return viewChats();
+  if (h.startsWith('#/chat-nhom/')) return viewChatRoom(h.slice(12));
+  if (h === '#/kho-game') return viewGames();
+  if (h === '#/mobile') return viewSimple(zic('zing-me-mobile')+' Zing Me mobile', '', '<p>Bản Zing Me cho điện thoại đang được khôi phục. Hiện anh dùng bản web này trên trình duyệt điện thoại cũng rất mượt rồi!</p>');
+  if (h === '#/thinh-thay') return viewSimple(zic('thinh-thay')+' Thỉnh Thầy', '', '<p>Thầy phán hôm nay: Anh Thanh nên ghé tưới bông cho bạn bè, vận may sẽ tới! 🌸</p><button class="btn" style="margin-top:10px" onclick="location.hash=\'#/ban-be\'">Đi tưới bông ngay</button>');
+  if (h === '#/chia-se-file') return viewSimple(zic('chia-se-file')+' Chia sẻ file', '', '<p>Chia sẻ file với bạn bè và hội nhóm sẽ khôi phục ở bản sau.</p>');
+  if (h === '#/qua-tang') return viewSimple(zic('qua-tang')+' Quà Tặng', '', '<p>Tặng quà cho bạn bè bằng cách tưới bông lên trang cá nhân của họ nhé anh!</p><button class="btn pink" style="margin-top:10px" onclick="location.hash=\'#/ban-be\'">Chọn bạn để tặng</button>');
   viewHome();
 }
 window.addEventListener('hashchange', route);

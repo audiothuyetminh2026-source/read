@@ -1,0 +1,27 @@
+name: Zing Me smoke tests
+
+on:
+  pull_request:
+    paths:
+      - "zing-me/**"
+      - ".github/workflows/zing-me-smoke.yml"
+  push:
+    branches:
+      - zing-me-video-style
+    paths:
+      - "zing-me/**"
+      - ".github/workflows/zing-me-smoke.yml"
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: zing-me
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run dependency-free API smoke tests
+        run: node test.js
