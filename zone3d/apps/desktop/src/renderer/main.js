@@ -178,7 +178,7 @@ document.querySelector("#search").oninput = (event) => {
 function setDirty(){drawingDirty=true;void window.zone3d.setDrawingDirty(true);}
 function makeBox(name, x,y,z,w,h,d,color="#78cde2"){
  const mesh=new T.Mesh(new T.BoxGeometry(Math.max(.1,w),Math.max(.1,h),Math.max(.1,d)),new T.MeshStandardMaterial({color,roughness:.7}));
- mesh.name=name;mesh.position.set(x,y+h/2,z);mesh.castShadow=true;mesh.receiveShadow=true;drawingRoot.add(mesh);objects.push(mesh);undoStack.push(mesh);redoStack.length=0;setDirty();return mesh;
+ mesh.name=name;mesh.position.set(x,y+h/2,z);mesh.castShadow=true;mesh.receiveShadow=true;mesh.scale.setScalar(.015);drawingRoot.add(mesh);objects.push(mesh);undoStack.push(mesh);redoStack.length=0;const started=performance.now();const reveal=()=>{const t=Math.min(1,(performance.now()-started)/320);const eased=1-Math.pow(1-t,3);mesh.scale.setScalar(.015+.985*eased);if(t<1)requestAnimationFrame(reveal);else mesh.scale.setScalar(1);};requestAnimationFrame(reveal);setDirty();return mesh;
 }
 function worldPoint(event){
  const r=renderer3d.domElement.getBoundingClientRect();const p=new T.Vector2((event.clientX-r.left)/r.width*2-1,-(event.clientY-r.top)/r.height*2+1);
