@@ -118,6 +118,16 @@ body{background:#fff;color:#333;font:12px Tahoma,Arial,sans-serif}
 .card{border-color:#dce3e7;padding:12px}.card h2{font-size:14px}.person,.group-card{padding:10px}.btn{border-radius:1px}
 @media(max-width:760px){.sidebar{display:none}.wrap{border:0}.topbar-in{padding:0 8px}}
 
+
+/* Cot phai theo bo cuc Zing Me cu */
+.classic-right{width:174px;flex:none;border-left:1px solid #e1e6e9;background:#fff;padding:10px 8px;min-height:calc(100vh - 42px);font-size:11px}
+.cr-box{border:1px solid #e1e6e9;margin-bottom:9px;padding:8px;background:#fff}
+.cr-title{font-weight:700;color:#5b6e79;border-bottom:1px solid #e8ecef;padding-bottom:6px;margin-bottom:6px}
+.cr-row{display:flex;gap:6px;align-items:center;padding:5px 0;border-bottom:1px dotted #e8ecef}
+.cr-row .avatar{width:25px!important;height:25px!important;font-size:9px!important}
+.cr-note{color:#7c898f;line-height:1.5}
+@media(max-width:900px){.classic-right{display:none}.wrap{max-width:760px}}
+
 </style>
 </head>
 <body>
@@ -130,6 +140,7 @@ body{background:#fff;color:#333;font:12px Tahoma,Arial,sans-serif}
 <div class="wrap">
   <aside class="sidebar" id="sidebar"></aside>
   <main class="main" id="main"></main>
+  <aside class="classic-right" id="classicRight"></aside>
 </div>
 <div class="toast" id="toast"></div>
 <script>
@@ -150,7 +161,24 @@ async function api(path, body) {
 async function load() { db = await (await fetch('/api/state')).json(); renderSidebar(); route(); }
 async function refresh() { db = await (await fetch('/api/state')).json(); renderSidebar(); route(); }
 
+function renderClassicRight() {
+  const el = $('#classicRight');
+  if (!el || !db) return;
+  const m = me();
+  const friends = (m.friends || []).slice(0,5).map(id => user(id));
+  const birthdays = db.users.filter(u => u.id !== db.me).slice(0,3);
+  el.innerHTML = `
+    <div class="cr-box"><div class="cr-title">Bạn bè đang online</div>
+      ${friends.map(u => `<div class="cr-row">${av(u,25)}<div><a href="#/trang/${u.id}">${esc(u.name)}</a><div class="cr-note">Đang hoạt động</div></div></div>`).join('') || '<div class="cr-note">Chưa có bạn bè online.</div>'}
+    </div>
+    <div class="cr-box"><div class="cr-title">Sinh nhật bạn bè</div>
+      ${birthdays.map(u => `<div class="cr-row">${av(u,25)}<div><a href="#/trang/${u.id}">${esc(u.name)}</a><div class="cr-note">Gửi lời chúc</div></div></div>`).join('')}
+    </div>
+    <div class="cr-box"><div class="cr-title">Tìm bạn từ mạng khác</div><div class="cr-note">Tìm thêm bạn bè và kết nối lại với những người quen cũ trên Zing Me.</div></div>
+    <div class="cr-box"><div class="cr-title">Ứng dụng nổi bật</div><div class="cr-note">🎮 Khu Vườn Trên Mây<br>🐔 Gunny<br>🌾 Nông Trại Vui Vẻ<br>🎵 Zing MP3</div></div>`;
+}
 function renderSidebar() {
+  renderClassicRight();
   const m = me(); const h = location.hash || '#/';
   const item = (href, icon, bg, label) => `<a href="${href}" class="${h === href ? 'on' : ''}"><span class="ic" style="background:${bg}">${icon}</span>${label}</a>`;
   $('#sidebar').innerHTML = `
