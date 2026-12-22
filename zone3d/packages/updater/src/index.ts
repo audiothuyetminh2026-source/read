@@ -21,25 +21,32 @@ function newerVersion(a: string, b: string): boolean {
 }
 export async function checkForUpdate(options: UpdateCheckOptions): Promise<UpdateInfo | null> {
   const fetcher = options.fetcher ?? fetch, base = options.apiBase ?? "https://api.github.com", timeout = options.timeoutMs ?? 5000;
+  let release: ReleaseInfo | undefined;
+  try { release = await requestJson<ReleaseInfo>(base + "/repos/" + options.owner + "/" + options.repo + "/releases/latest", fetcher, timeout); } catch { /* Fall back to the configured release branch. */ }
   try {
-    const release = await requestJson<ReleaseInfo>(`${base}/repos/${options.owner}/${options.repo}/releases/latest`, fetcher, timeout);
-    const tag = release.tag_name;
-    const versionIsNewer = newerVersion(tag, options.currentVersion);
+    let latestVersion = release?.tag_name;
     let latestCommit: string | undefined;
-    if (!versionIsNewer && options.currentCommit) {
-      const branch = await requestJson<{sha:string}>(`${base}/repos/${options.owner}/${options.repo}/commits/${encodeURIComponent(options.branch)}`, fetcher, timeout);
+    const versionIsNewer = latestVersion ? newerVersion(latestVersion, options.currentVersion) : false;
+    if (!versionIsNewer) {
+      const branch = await requestJson<{sha:string}>(base + "/repos/" + options.owner + "/" + options.repo + "/commits/" + encodeURIComponent(options.branch), fetcher, timeout);
       latestCommit = branch.sha;
-      if (latestCommit === options.currentCommit) return null;
-    } else if (!versionIsNewer) return null;
-    const asset = release.assets.find(a => /\.(zip|msi|exe)$/i.test(a.name));
-    const checksumAsset = release.assets.find(a => /sha256|checksums?/i.test(a.name));
-    let sha256: string | undefined;
-    if (checksumAsset) {
-      const text = await (await fetcher(checksumAsset.browser_download_url, {headers,signal:AbortSignal.timeout(timeout)})).text();
-      const line = text.split(/\r?\n/).find(l => asset && l.toLowerCase().includes(asset.name.toLowerCase()));
-      sha256 = line?.trim().split(/\s+/)[0];
+      if (!options.currentCommit || latestCommit === options.currentCommit) return null;
+      latestVersion = latestVersion ?? "commit-" + latestCommit.slice(0,7);
     }
-    return { currentVersion: options.currentVersion, latestVersion: tag, currentCommit: options.currentCommit, latestCommit, releaseNotes: release.body ?? "Không có ghi chú phát hành.", detailsUrl: release.html_url, asset, sha256 };
+    if (versionIsNewer && release) {
+      const asset = release.assets.find(a => /\\.(zip|msi|exe)$/i.test(a.name));
+      const checksumAsset = release.assets.find(a => /sha256|checksums?/i.test(a.name));
+      let sha256: string | undefined;
+      if (checksumAsset) {
+        const response = await fetcher(checksumAsset.browser_download_url, {headers,signal:AbortSignal.timeout(timeout)});
+        if (!response.ok) throw new Error("Checksum HTTP " + response.status);
+        const text = await response.text();
+        const line = text.split(/\\r?\\n/).find(l => asset && l.toLowerCase().includes(asset.name.toLowerCase()));
+        sha256 = line?.trim().split(/\\s+/)[0];
+      }
+      return { currentVersion: options.currentVersion, latestVersion: release.tag_name, currentCommit: options.currentCommit, latestCommit, releaseNotes: release.body ?? "Không có ghi chú phát hành.", detailsUrl: release.html_url, asset, sha256 };
+    }
+    return { currentVersion: options.currentVersion, latestVersion: latestVersion!, currentCommit: options.currentCommit, latestCommit, releaseNotes: "Có commit mới trên nhánh phát hành. Xem chi tiết trên GitHub trước khi nâng cấp.", detailsUrl: "https://github.com/" + options.owner + "/" + options.repo + "/commits/" + options.branch };
   } catch { return null; }
 }
 export async function downloadVerifiedUpdate(info: UpdateInfo, destination: string, fetcher: typeof fetch = fetch): Promise<string> {
