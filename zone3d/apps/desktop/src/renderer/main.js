@@ -87,7 +87,17 @@ async function add(item) {
   const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
   let object;
   if (asset.format === "glb" || asset.format === "gltf") {
-    object = (await new GLTFLoader().parseAsync(buffer, "")).scene;
+    const manager = new T.LoadingManager();
+    const objectUrls = [];
+    const resourceUrls = new Map();
+    for (const resource of asset.resources ?? []) {
+      const url = URL.createObjectURL(new Blob([resource.bytes], { type: resource.extension === ".png" ? "image/png" : resource.extension === ".jpg" || resource.extension === ".jpeg" ? "image/jpeg" : resource.extension === ".webp" ? "image/webp" : resource.extension === ".bin" ? "application/octet-stream" : "application/octet-stream" }));
+      objectUrls.push(url);
+      resourceUrls.set(resource.uri, url);
+    }
+    manager.setURLModifier((url) => resourceUrls.get(decodeURIComponent(url)) ?? resourceUrls.get(url) ?? url);
+    try { object = (await new GLTFLoader(manager).parseAsync(buffer, "")).scene; }
+    finally { objectUrls.forEach((url) => URL.revokeObjectURL(url)); }
   } else if (asset.format === "obj") {
     object = new OBJLoader().parse(new TextDecoder().decode(bytes));
   } else if (asset.format === "fbx") {
