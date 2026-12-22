@@ -1,0 +1,18 @@
+import {McpServer} from "@modelcontextprotocol/sdk/server/mcp.js";
+import {StdioServerTransport} from "@modelcontextprotocol/sdk/server/stdio.js";
+import {z} from "zod";
+import {ARCHITECTURE_CATALOG,searchCatalog} from "@zone3d/bim-core";
+import type {BuildingElement} from "@zone3d/bim-core";
+import {ProjectStore} from "./store.js";
+const store=new ProjectStore();
+await store.load();
+const server=new McpServer({name:"zone3d-architecture",version:"0.1.0"});
+const result=(value:unknown)=>({content:[{type:"text" as const,text:JSON.stringify(value,null,2)}]});
+server.registerTool("project_list_elements",{description:"List all BIM elements in the active Zone3D project.",inputSchema:{}},async()=>result(store.list()));
+server.registerTool("model_create_element",{description:"Create a validated BIM element. Supply a complete element object.",inputSchema:{element:z.record(z.unknown())}},async({element})=>result(await store.create(element as BuildingElement)));
+server.registerTool("model_update_element",{description:"Update a BIM element by ID. Destructive geometry changes are validated before saving.",inputSchema:{id:z.string().min(1),patch:z.record(z.unknown())}},async({id,patch})=>result(await store.update(id,patch)));
+server.registerTool("model_delete_element",{description:"Delete one BIM element by ID. This action is immediate and should be confirmed by the calling user.",inputSchema:{id:z.string().min(1)}},async({id})=>result(await store.delete(id)));
+server.registerTool("catalog_search",{description:"Search the built-in architecture furniture and sanitary catalog.",inputSchema:{query:z.string().default(""),category:z.enum(["table","chair","bed","sofa","sanitary","cabinet","appliance","lighting"]).optional()}},async({query,category})=>result(searchCatalog(query,category)));
+server.registerTool("catalog_place_furniture",{description:"Place a catalog furniture or sanitary item into the active project using its real catalog dimensions, not a generic placeholder box.",inputSchema:{id:z.string().min(1),levelId:z.string().min(1),catalogItemId:z.string().min(1),x:z.number().finite(),y:z.number().finite(),z:z.number().finite().optional(),rotationDegrees:z.number().finite().optional()}},async(args)=>result(await store.placeFurniture(args)));
+server.registerTool("catalog_list",{description:"List all available architecture catalog items.",inputSchema:{}},async()=>result(ARCHITECTURE_CATALOG));
+await server.connect(new StdioServerTransport());
