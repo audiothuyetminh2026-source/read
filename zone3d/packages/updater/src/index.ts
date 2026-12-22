@@ -34,15 +34,16 @@ export async function checkForUpdate(options: UpdateCheckOptions): Promise<Updat
       latestVersion = latestVersion ?? "commit-" + latestCommit.slice(0,7);
     }
     if (versionIsNewer && release) {
-      const asset = release.assets.find(a => /\\.(zip|msi|exe)$/i.test(a.name));
+      const asset = release.assets.find(a => /\.(zip|msi|exe)$/i.test(a.name));
       const checksumAsset = release.assets.find(a => /sha256|checksums?/i.test(a.name));
       let sha256: string | undefined;
       if (checksumAsset) {
         const response = await fetcher(checksumAsset.browser_download_url, {headers,signal:AbortSignal.timeout(timeout)});
         if (!response.ok) throw new Error("Checksum HTTP " + response.status);
-        const text = await response.text();
-        const line = text.split(/\\r?\\n/).find(l => asset && l.toLowerCase().includes(asset.name.toLowerCase()));
-        sha256 = line?.trim().split(/\\s+/)[0];
+        const checksumText = await response.text();
+        const line = checksumText.split(/\r?\n/).find(l => asset && l.toLowerCase().includes(asset.name.toLowerCase()));
+        const candidate = line?.trim().split(/\s+/)[0];
+        if (candidate && /^[a-f0-9]{64}$/i.test(candidate)) sha256 = candidate;
       }
       return { currentVersion: options.currentVersion, latestVersion: release.tag_name, currentCommit: options.currentCommit, latestCommit, releaseNotes: release.body ?? "Không có ghi chú phát hành.", detailsUrl: release.html_url, asset, sha256 };
     }
